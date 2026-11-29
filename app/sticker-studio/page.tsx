@@ -562,16 +562,6 @@ function ReceiptArt({items,cashReceived,paymentMethod,paymentStatus,additionalCh
   </main></div>;
 }
 function StickerArt({sticker}:{sticker:Sticker}){
-  const drinkFontSize=Math.min(15,Math.max(6,150/Math.max(10,sticker.drink.trim().length)));
-  return <div className="art ref-art">
-    <div className="ref-left">
-      <div className="ref-location">APOLLO, ORANI, BATAAN</div>
-      <div className="ref-left-bottom">
-        <span>TO: {sticker.customer||"________"}</span>
-        <span>DATE AND TIME:</span>
-        <span>{sticker.createdAt}</span>
-      </div>
-    </div>function StickerArt({sticker}:{sticker:Sticker}){
   const len = sticker.drink.trim().length;
   const drinkFontSize = len <= 12 ? 14 : len <= 18 ? 12 : len <= 24 ? 10.5 : 9;
 
