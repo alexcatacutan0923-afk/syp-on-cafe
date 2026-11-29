@@ -134,6 +134,93 @@ const LAST_POS_RECEIPT_KEY = "syp-last-pos-receipt-html-v1";
 const LAST_POS_STICKER_KEY = "syp-last-pos-sticker-html-v1";
 const STICKER_QR_DATA_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQMAAABEgsN2AAAABlBMVEX///8QFRBj5oZ+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACGklEQVR4nO3bT86CMBCH4UlceAyOwtHkaByFI7hkYTIfbWfaUv3iytia97dA/vTZlWYcQIQQ8sFoyR6Or7rZuYdM4WcTuVSD7ihUP2rP83g/hkV1bCzpyiWcsz0Uqis1h+tr7cNMP+a8SFG3MGhBoX5MTZpA3Avr/DHg2KBQA6jTsp8LFBSqX+XD4ky3TYxP/Le1DQo1kirJlXnau6RSJe6VoFD9qCbxiuTaJK3zb4NCDaT8Dlilul0s9e2yxALngUJ1qHymP/WxPRE8Vyko1PfUkTmcXK3aft3HPv5SShMUamTVnFBNq3s51GadR6F6UGlqx0n+qo9dN0SqiY9C9aAOsIafOTdEJA/zeiXmXKWgUOMqyxyu+E0SqI+dEriFo0WaoFBfVddUXnupElZ8ER/rjT0rUEptg0INq1R9nU93iqrmQn3SslnaigiF+r6yssTmfFnipX7eqGnFX9qn7SjU15XaU5it7umF1dk3kymxoFCDq5RruiU2KRs5PzcvVQoK1YeaVe0FVVd1J9BjDyLvKFQ36pQpv2Aq1tN7pBrbuiIo1A8oLbFnN5o7gVuu0bemE4hCdaH2ds/aIFH5oRUot5dfjqNQo6k5jFhTRRPL83ThUXmtnuKgUJ0qrVd3TYeS+9j6z5xHobpRpT8ir179QKFGV2Vvyl8T+CYv9sv53VQUqgdVkj/i8r1Jfc6/+TeKQg2kCCEfyh9u0Wl+eJOiVgAAAABJRU5ErkJggg==";
 
+async function printReceiptDirectQz(receiptHtml: string, jobName: string) {
+  const w = window as any;
+  if (!w.qz) {
+    await new Promise<void>((resolve, reject) => {
+      const existing = document.getElementById("qz-tray-script") as HTMLScriptElement | null;
+      if (existing) {
+        if (w.qz) { resolve(); return; }
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Hindi ma-load ang QZ Tray library.")), { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.id = "qz-tray-script";
+      script.src = "https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Hindi ma-load ang QZ Tray library."));
+      document.head.appendChild(script);
+    });
+  }
+  if (!w.qz) throw new Error("QZ Tray library is unavailable.");
+  w.qz.security.setCertificatePromise((resolve: (value: string) => void, reject: (reason: any) => void) => {
+    fetch("/api/qz/certificate", { cache: "no-store" }).then(async response => {
+      const value = await response.text();
+      if (response.ok) resolve(value); else reject(value);
+    }).catch(reject);
+  });
+  w.qz.security.setSignatureAlgorithm("SHA512");
+  w.qz.security.setSignaturePromise((toSign: string) => (resolve: (value: string) => void, reject: (reason: any) => void) => {
+    fetch("/api/qz/sign", {
+      method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request: toSign }),
+    }).then(async response => {
+      const value = await response.text();
+      if (response.ok) resolve(value); else reject(value);
+    }).catch(reject);
+  });
+  if (!w.qz.websocket.isActive()) await w.qz.websocket.connect();
+  const printers = await w.qz.printers.find();
+  const receiptPrinter = (Array.isArray(printers) ? printers : [printers])
+    .find((name: string) => String(name).trim() === "EPSON TM-T88IV Receipt");
+  if (!receiptPrinter) throw new Error("Hindi makita ang EPSON TM-T88IV Receipt sa QZ Tray.");
+
+  // Render the actual receipt first, then size the QZ page to its content height.
+  const printableHtml = receiptHtml.replace(/<script[\\s\\S]*?<\\/script>/gi, "");
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;left:-10000px;top:0;width:302px;height:1px;border:0;visibility:hidden";
+  document.body.appendChild(frame);
+  let markup = "";
+  let receiptHeight = 0;
+  try {
+    const doc = frame.contentDocument;
+    if (!doc) throw new Error("Hindi ma-render ang receipt.");
+    doc.open();
+    doc.write(printableHtml);
+    doc.close();
+    await new Promise<void>((resolve, reject) => {
+      if (doc.readyState === "complete") { resolve(); return; }
+      frame.onload = () => resolve();
+      frame.onerror = () => reject(new Error("Hindi ma-load ang receipt preview."));
+    });
+    const images = Array.from(doc.images);
+    await Promise.all(images.map(img => img.complete ? Promise.resolve() : new Promise<void>(resolve => {
+      img.onload = () => resolve(); img.onerror = () => resolve(); window.setTimeout(resolve, 4000);
+    })));
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const receipt = doc.querySelector(".receipt") as HTMLElement | null;
+    if (!receipt) throw new Error("Hindi makita ang receipt content.");
+    const heightPx = Math.max(receipt.scrollHeight, receipt.getBoundingClientRect().height);
+    receiptHeight = Math.max(45, Math.ceil(heightPx * 25.4 / 96) + 4);
+    const styles = Array.from(doc.querySelectorAll("style")).map(style => style.textContent || "").join("\\n")
+      .replace(/@page\\s*\\{[^}]*\\}/i, "@page{size:80mm " + receiptHeight + "mm;margin:0}");
+    markup = '<!doctype html><html><head><meta charset="utf-8"><style>' +
+      styles +
+      'html,body{display:block!important;width:80mm!important;min-width:80mm!important;max-width:80mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#000!important}body{width:80mm!important}</style></head><body>' +
+      receipt.outerHTML + '</body></html>';
+  } finally {
+    frame.remove();
+  }
+  const config = w.qz.configs.create(receiptPrinter, {
+    units: "mm", size: { width: 80, height: receiptHeight }, margins: 0,
+    scaleContent: false, jobName,
+  });
+  await w.qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: markup }]);
+}
+
 function openReceiptWindow(receiptHtml: string, existingWindow?: Window | null) {
   const printWindow =
     existingWindow && !existingWindow.closed
@@ -1080,8 +1167,15 @@ export default function PosPage() {
           const finishStickerPrint = (event: MessageEvent) => {
             if (event.source !== reservedPrintWindow || event.data?.type !== "SYP_STICKER_PRINT_FINISHED") return;
             window.removeEventListener("message", finishStickerPrint);
-            const receiptPrinted = openReceiptWindow(receiptHtml, reservedPrintWindow);
-            if (!receiptPrinted) setNotice("Sticker printed. Receipt could not open; use Reprint Last Receipt.");
+            void printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo).then(() => {
+              if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
+              setNotice("Sticker + receipt sent directly to their printers.");
+            }).catch(error => {
+              const receiptPrinted = openReceiptWindow(receiptHtml, reservedPrintWindow);
+              setNotice(receiptPrinted
+                ? "Direct receipt printing unavailable; opened the browser print fallback. " + String(error?.message || error)
+                : "Sticker printed. Receipt failed; use Reprint Last Receipt. " + String(error?.message || error));
+            });
           };
           window.addEventListener("message", finishStickerPrint);
           const stickerPrinted = openReceiptWindow(stickerHtml, reservedPrintWindow);
@@ -1549,8 +1643,14 @@ export default function PosPage() {
             className="reprint-button"
             disabled={!lastReceiptHtml || savingSale}
             onClick={() => {
-              const printed = openReceiptWindow(lastReceiptHtml);
-              if (!printed) setNotice("Receipt popup was blocked by the browser");
+              void printReceiptDirectQz(lastReceiptHtml, "SYP Receipt Reprint").then(() => {
+                setNotice("Receipt sent directly to EPSON TM-T88IV Receipt.");
+              }).catch(error => {
+                const printed = openReceiptWindow(lastReceiptHtml);
+                setNotice(printed
+                  ? "Direct print unavailable; opened browser print fallback. " + String(error?.message || error)
+                  : "Receipt popup was blocked. " + String(error?.message || error));
+              });
             }}
           >
             ↻ REPRINT LAST RECEIPT
