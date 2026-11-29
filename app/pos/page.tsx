@@ -739,21 +739,11 @@ export default function PosPage() {
     const reservedPrintWindow = autoPrint
       ? window.open("", "_blank", "width=420,height=780")
       : null;
-    const reservedStickerWindow = autoPrint
-      ? window.open("", "_blank", "width=520,height=420")
-      : null;
-
     if (reservedPrintWindow) {
       reservedPrintWindow.document.write(
         "<!doctype html><title>Preparing receipt...</title><body style='font-family:Arial;padding:24px'>Saving sale and preparing receipt...</body>",
       );
       reservedPrintWindow.document.close();
-    }
-    if (reservedStickerWindow) {
-      reservedStickerWindow.document.write(
-        "<!doctype html><title>Preparing sticker...</title><body style='font-family:Arial;padding:24px'>Saving sale and preparing 80 × 50 mm sticker...</body>",
-      );
-      reservedStickerWindow.document.close();
     }
 
     const completedAt = new Date();
@@ -767,21 +757,18 @@ export default function PosPage() {
         setNotice("Delivery order needs the customer name.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
         return;
       }
       if (!/^09\d{9}$/.test(normalizedDeliveryMobile)) {
         setNotice("Enter a valid 11-digit delivery mobile number.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
         return;
       }
       if (!deliveryAddress.trim()) {
         setNotice("Delivery address is required.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
         return;
       }
     }
@@ -1087,16 +1074,24 @@ export default function PosPage() {
       // Printing happens only after the customer display has already updated.
       // Cancelling or disabling print does not shorten the 10-second screen.
       if (autoPrint) {
-        const stickerPrinted = openReceiptWindow(stickerHtml, reservedStickerWindow);
-        const receiptPrinted = openReceiptWindow(receiptHtml, reservedPrintWindow);
-        if (!stickerPrinted || !receiptPrinted) {
-          setNotice(
-            "Sale saved. Check the print windows; use Reprint Last Sticker or Reprint Last Receipt if needed.",
-          );
+        if (reservedPrintWindow) {
+          const finishStickerPrint = (event: MessageEvent) => {
+            if (event.source !== reservedPrintWindow || event.data?.type !== "SYP_STICKER_PRINT_FINISHED") return;
+            window.removeEventListener("message", finishStickerPrint);
+            const receiptPrinted = openReceiptWindow(receiptHtml, reservedPrintWindow);
+            if (!receiptPrinted) setNotice("Sticker printed. Receipt could not open; use Reprint Last Receipt.");
+          };
+          window.addEventListener("message", finishStickerPrint);
+          const stickerPrinted = openReceiptWindow(stickerHtml, reservedPrintWindow);
+          if (!stickerPrinted) {
+            window.removeEventListener("message", finishStickerPrint);
+            setNotice("Sale saved, but sticker popup failed. Use Reprint Last Sticker and Reprint Last Receipt.");
+          }
+        } else {
+          setNotice("Sale saved, but the print window was blocked. Use Reprint Last Sticker, then Reprint Last Receipt.");
         }
-      } else {
-        if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
+      } else if (reservedPrintWindow && !reservedPrintWindow.closed) {
+        reservedPrintWindow.close();
       }
 
       thankYouTimerRef.current = window.setTimeout(() => {
@@ -1139,10 +1134,6 @@ export default function PosPage() {
       if (reservedPrintWindow && !reservedPrintWindow.closed) {
         reservedPrintWindow.close();
       }
-      if (reservedStickerWindow && !reservedStickerWindow.closed) {
-        reservedStickerWindow.close();
-      }
-
       const message =
         cause instanceof Error ? cause.message : "Unable to save POS sale.";
       console.error("POS sale failed:", cause);
@@ -1845,7 +1836,7 @@ function buildStickerHtml(payload: {
     .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}
     footer{display:flex;justify-content:space-between;gap:2mm;border-top:.25mm dashed #555;padding-top:1mm;margin-top:auto;font-size:6pt;font-weight:700}
     @media screen{body{background:#eee;padding:8px}.sticker{background:#fff;margin:0 auto 8px;box-shadow:0 2px 10px #0002}}
-  </style></head><body>${labels}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`;
+  </style></head><body>${labels}<script>window.addEventListener("afterprint",()=>{if(window.opener)window.opener.postMessage({type:"SYP_STICKER_PRINT_FINISHED"},window.location.origin)},{once:true});window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`;
 }
 
 function buildReceiptHtml(payload: ReceiptPayload) {
