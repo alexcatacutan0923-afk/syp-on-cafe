@@ -1796,7 +1796,7 @@ function buildStickerHtml(payload: {
   });
   const labels = cart.flatMap((item) => Array.from({ length: Math.max(1, item.qty) }, (_, index) => {
     const details = item.category === "Fries"
-      ? [item.customization.flavor, ...item.customization.addons.map((addon) => addon.name), item.customization.notes].filter(Boolean)
+      ? [item.size, item.customization.flavor, ...item.customization.addons.map((addon) => addon.name)].filter(Boolean)
       : [
           item.size,
           item.customization.temperature,
