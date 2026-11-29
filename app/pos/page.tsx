@@ -131,6 +131,7 @@ const LIVE_ORDER_KEY = "syp-live-order-v1";
 const KITCHEN_ORDERS_KEY = "syp-kitchen-orders-v1";
 const DISPLAY_CHANNEL = "syp-cafe-live-v1";
 const LAST_POS_RECEIPT_KEY = "syp-last-pos-receipt-html-v1";
+const LAST_POS_STICKER_KEY = "syp-last-pos-sticker-html-v1";
 
 function openReceiptWindow(receiptHtml: string, existingWindow?: Window | null) {
   const printWindow =
@@ -307,6 +308,7 @@ export default function PosPage() {
   const [redeemFreeDrink, setRedeemFreeDrink] = useState(false);
   const [autoPrint, setAutoPrint] = useState(true);
   const [lastReceiptHtml, setLastReceiptHtml] = useState("");
+  const [lastStickerHtml, setLastStickerHtml] = useState("");
   const [savingSale, setSavingSale] = useState(false);
   const [displayRevision, setDisplayRevision] = useState(0);
   const [receiptStyle, setReceiptStyle] = useState<ReceiptStyle>("eco");
@@ -404,6 +406,7 @@ export default function PosPage() {
     const savedCashier = window.localStorage.getItem("sypCashierName");
     if (savedCashier?.trim() && ["Jojo", "Alex", "Carl"].includes(savedCashier.trim())) setCashierName(savedCashier.trim());
     setLastReceiptHtml(window.localStorage.getItem(LAST_POS_RECEIPT_KEY) || "");
+    setLastStickerHtml(window.localStorage.getItem(LAST_POS_STICKER_KEY) || "");
   }, []);
 
   const updateCashierName = (value: string) => {
@@ -736,12 +739,21 @@ export default function PosPage() {
     const reservedPrintWindow = autoPrint
       ? window.open("", "_blank", "width=420,height=780")
       : null;
+    const reservedStickerWindow = autoPrint
+      ? window.open("", "_blank", "width=520,height=420")
+      : null;
 
     if (reservedPrintWindow) {
       reservedPrintWindow.document.write(
         "<!doctype html><title>Preparing receipt...</title><body style='font-family:Arial;padding:24px'>Saving sale and preparing receipt...</body>",
       );
       reservedPrintWindow.document.close();
+    }
+    if (reservedStickerWindow) {
+      reservedStickerWindow.document.write(
+        "<!doctype html><title>Preparing sticker...</title><body style='font-family:Arial;padding:24px'>Saving sale and preparing 80 × 50 mm sticker...</body>",
+      );
+      reservedStickerWindow.document.close();
     }
 
     const completedAt = new Date();
@@ -755,18 +767,21 @@ export default function PosPage() {
         setNotice("Delivery order needs the customer name.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
+        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
         return;
       }
       if (!/^09\d{9}$/.test(normalizedDeliveryMobile)) {
         setNotice("Enter a valid 11-digit delivery mobile number.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
+        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
         return;
       }
       if (!deliveryAddress.trim()) {
         setNotice("Delivery address is required.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
+        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
         return;
       }
     }
@@ -974,6 +989,16 @@ export default function PosPage() {
 
       setLastReceiptHtml(receiptHtml);
       window.localStorage.setItem(LAST_POS_RECEIPT_KEY, receiptHtml);
+      const stickerHtml = buildStickerHtml({
+        receiptNo,
+        queueNo,
+        completedAt,
+        cart,
+        customerName: memberForReceipt?.name || customerQuery.trim() || "OUR KA-SYP",
+        orderNote,
+      });
+      setLastStickerHtml(stickerHtml);
+      window.localStorage.setItem(LAST_POS_STICKER_KEY, stickerHtml);
 
       const orderItems: LiveOrderItem[] = cart.map((item) => ({
         name: item.name,
@@ -1062,14 +1087,16 @@ export default function PosPage() {
       // Printing happens only after the customer display has already updated.
       // Cancelling or disabling print does not shorten the 10-second screen.
       if (autoPrint) {
-        const printed = openReceiptWindow(receiptHtml, reservedPrintWindow);
-        if (!printed) {
+        const stickerPrinted = openReceiptWindow(stickerHtml, reservedStickerWindow);
+        const receiptPrinted = openReceiptWindow(receiptHtml, reservedPrintWindow);
+        if (!stickerPrinted || !receiptPrinted) {
           setNotice(
-            "Sale saved, but receipt popup was blocked. Use Reprint Last Receipt.",
+            "Sale saved. Check the print windows; use Reprint Last Sticker or Reprint Last Receipt if needed.",
           );
         }
-      } else if (reservedPrintWindow && !reservedPrintWindow.closed) {
-        reservedPrintWindow.close();
+      } else {
+        if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
+        if (reservedStickerWindow && !reservedStickerWindow.closed) reservedStickerWindow.close();
       }
 
       thankYouTimerRef.current = window.setTimeout(() => {
@@ -1111,6 +1138,9 @@ export default function PosPage() {
     } catch (cause) {
       if (reservedPrintWindow && !reservedPrintWindow.closed) {
         reservedPrintWindow.close();
+      }
+      if (reservedStickerWindow && !reservedStickerWindow.closed) {
+        reservedStickerWindow.close();
       }
 
       const message =
@@ -1514,6 +1544,16 @@ export default function PosPage() {
 
           <button
             className="reprint-button"
+            disabled={!lastStickerHtml || savingSale}
+            onClick={() => {
+              const printed = openReceiptWindow(lastStickerHtml);
+              if (!printed) setNotice("Sticker popup was blocked by the browser");
+            }}
+          >
+            ↻ REPRINT LAST STICKER · 80 × 50 MM
+          </button>
+          <button
+            className="reprint-button"
             disabled={!lastReceiptHtml || savingSale}
             onClick={() => {
               const printed = openReceiptWindow(lastReceiptHtml);
@@ -1744,6 +1784,68 @@ function escapeReceiptText(value: string) {
     "'": "&#39;",
     '"': "&quot;",
   }[char] || char));
+}
+
+function buildStickerHtml(payload: {
+  receiptNo: string;
+  queueNo: string;
+  completedAt: Date;
+  cart: CartItem[];
+  customerName: string;
+  orderNote: string;
+}) {
+  const { receiptNo, queueNo, completedAt, cart, customerName, orderNote } = payload;
+  const dateText = completedAt.toLocaleString("en-PH", {
+    timeZone: "Asia/Manila",
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const labels = cart.flatMap((item) => Array.from({ length: Math.max(1, item.qty) }, (_, index) => {
+    const details = item.category === "Fries"
+      ? [item.customization.flavor, ...item.customization.addons.map((addon) => addon.name), item.customization.notes].filter(Boolean)
+      : [
+          item.size,
+          item.customization.temperature,
+          `${item.customization.sugar} sugar`,
+          item.customization.ice,
+          item.customization.espressoShots > 2 ? `${item.customization.espressoShots} shots` : "",
+          item.customization.flavor,
+          ...item.customization.addons.map((addon) => addon.name),
+          item.customization.notes,
+        ].filter(Boolean);
+    return `<article class="sticker">
+      <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(queueNo)}</span></header>
+      <section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section>
+      <main><small>YOUR DRINK</small><h1>${escapeReceiptText(item.name)}</h1></main>
+      <section class="details">${details.map((detail) => `<span>${escapeReceiptText(String(detail))}</span>`).join("")}</section>
+      ${item.customization.notes || orderNote ? `<section class="notes">${escapeReceiptText([item.customization.notes, orderNote].filter(Boolean).join(" · "))}</section>` : ""}
+      <footer><span>${escapeReceiptText(receiptNo)} · ${dateText}</span><b>${index + 1}/${item.qty}</b></footer>
+    </article>`;
+  })).join("");
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
+  <style>
+    @page{size:80mm 50mm;margin:0}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;width:80mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+    .sticker{width:80mm;height:50mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
+    .sticker:last-child{page-break-after:auto;break-after:auto}
+    header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
+    header strong{font-size:12pt;font-weight:950;letter-spacing:.04em}
+    header span{font-size:7pt;font-weight:900}
+    .customer{display:flex;align-items:baseline;gap:2mm;padding-top:1.4mm}
+    .customer small,.sticker main small{font-size:6.5pt;font-weight:900;letter-spacing:.08em}
+    .customer b{font-size:10pt;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sticker main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:1mm 0}
+    .sticker h1{font-size:24pt;line-height:1.02;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:1mm 0 0;overflow-wrap:anywhere}
+    .details{display:flex;flex-wrap:wrap;gap:1mm 2mm;border-top:.3mm solid #111;padding-top:1.2mm;font-size:8pt;font-weight:900}
+    .details span{white-space:nowrap}
+    .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}
+    footer{display:flex;justify-content:space-between;gap:2mm;border-top:.25mm dashed #555;padding-top:1mm;margin-top:auto;font-size:6pt;font-weight:700}
+    @media screen{body{background:#eee;padding:8px}.sticker{background:#fff;margin:0 auto 8px;box-shadow:0 2px 10px #0002}}
+  </style></head><body>${labels}<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`;
 }
 
 function buildReceiptHtml(payload: ReceiptPayload) {
