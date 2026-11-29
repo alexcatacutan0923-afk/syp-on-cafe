@@ -132,6 +132,7 @@ const KITCHEN_ORDERS_KEY = "syp-kitchen-orders-v1";
 const DISPLAY_CHANNEL = "syp-cafe-live-v1";
 const LAST_POS_RECEIPT_KEY = "syp-last-pos-receipt-html-v1";
 const LAST_POS_STICKER_KEY = "syp-last-pos-sticker-html-v1";
+const STICKER_QR_DATA_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQMAAABEgsN2AAAABlBMVEX///8QFRBj5oZ+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACGklEQVR4nO3bT86CMBCH4UlceAyOwtHkaByFI7hkYTIfbWfaUv3iytia97dA/vTZlWYcQIQQ8sFoyR6Or7rZuYdM4WcTuVSD7ihUP2rP83g/hkV1bCzpyiWcsz0Uqis1h+tr7cNMP+a8SFG3MGhBoX5MTZpA3Avr/DHg2KBQA6jTsp8LFBSqX+XD4ky3TYxP/Le1DQo1kirJlXnau6RSJe6VoFD9qCbxiuTaJK3zb4NCDaT8Dlilul0s9e2yxALngUJ1qHymP/WxPRE8Vyko1PfUkTmcXK3aft3HPv5SShMUamTVnFBNq3s51GadR6F6UGlqx0n+qo9dN0SqiY9C9aAOsIafOTdEJA/zeiXmXKWgUOMqyxyu+E0SqI+dEriFo0WaoFBfVddUXnupElZ8ER/rjT0rUEptg0INq1R9nU93iqrmQn3SslnaigiF+r6yssTmfFnipX7eqGnFX9qn7SjU15XaU5it7umF1dk3kymxoFCDq5RruiU2KRs5PzcvVQoK1YeaVe0FVVd1J9BjDyLvKFQ36pQpv2Aq1tN7pBrbuiIo1A8oLbFnN5o7gVuu0bemE4hCdaH2ds/aIFH5oRUot5dfjqNQo6k5jFhTRRPL83ThUXmtnuKgUJ0qrVd3TYeS+9j6z5xHobpRpT8ir179QKFGV2Vvyl8T+CYv9sv53VQUqgdVkj/i8r1Jfc6/+TeKQg2kCCEfyh9u0Wl+eJOiVgAAAABJRU5ErkJggg==";
 
 function openReceiptWindow(receiptHtml: string, existingWindow?: Window | null) {
   const printWindow =
@@ -983,6 +984,7 @@ export default function PosPage() {
         cart,
         customerName: memberForReceipt?.name || customerQuery.trim() || "OUR KA-SYP",
         orderNote,
+        quote,
       });
       setLastStickerHtml(stickerHtml);
       window.localStorage.setItem(LAST_POS_STICKER_KEY, stickerHtml);
@@ -1784,8 +1786,9 @@ function buildStickerHtml(payload: {
   cart: CartItem[];
   customerName: string;
   orderNote: string;
+  quote: { id: number; text: string; category: string };
 }) {
-  const { receiptNo, queueNo, completedAt, cart, customerName, orderNote } = payload;
+  const { receiptNo, queueNo, completedAt, cart, customerName, orderNote, quote } = payload;
   const dateText = completedAt.toLocaleString("en-PH", {
     timeZone: "Asia/Manila",
     month: "short",
@@ -1807,10 +1810,11 @@ function buildStickerHtml(payload: {
         ].filter(Boolean);
     return `<article class="sticker">
       <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(queueNo)}</span></header>
-      <section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section>
+      <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="SYP social QR code"></section>
       <main><small>YOUR DRINK</small><h1>${escapeReceiptText(item.name)}</h1></main>
       <section class="details">${details.map((detail) => `<span>${escapeReceiptText(String(detail))}</span>`).join("")}</section>
       ${item.customization.notes || orderNote ? `<section class="notes">${escapeReceiptText([item.customization.notes, orderNote].filter(Boolean).join(" · "))}</section>` : ""}
+      <section class="sticker-quote">“${escapeReceiptText(quote.text)}”</section>
       <footer><span>${escapeReceiptText(receiptNo)} · ${dateText}</span><b>${index + 1}/${item.qty}</b></footer>
     </article>`;
   })).join("");
@@ -1824,14 +1828,14 @@ function buildStickerHtml(payload: {
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
     header strong{font-size:12pt;font-weight:950;letter-spacing:.04em}
     header span{font-size:7pt;font-weight:900}
-    .customer{display:flex;align-items:baseline;gap:2mm;padding-top:1.4mm}
+    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding-top:1.1mm;min-height:16mm}.customer{display:flex;align-items:baseline;gap:2mm;min-width:0;flex:1}.sticker-qr{width:15mm;height:15mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:6.5pt;font-weight:900;letter-spacing:.08em}
     .customer b{font-size:10pt;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .sticker main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:1mm 0}
     .sticker h1{font-size:24pt;line-height:1.02;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:1mm 0 0;overflow-wrap:anywhere}
     .details{display:flex;flex-wrap:wrap;gap:1mm 2mm;border-top:.3mm solid #111;padding-top:1.2mm;font-size:8pt;font-weight:900}
     .details span{white-space:nowrap}
-    .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}
+    .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}.sticker-quote{font-size:5.8pt;line-height:1.1;font-style:italic;text-align:center;margin-top:1mm;max-height:4mm;overflow:hidden}
     footer{display:flex;justify-content:space-between;gap:2mm;border-top:.25mm dashed #555;padding-top:1mm;margin-top:auto;font-size:6pt;font-weight:700}
     @media screen{body{background:#eee;padding:8px}.sticker{background:#fff;margin:0 auto 8px;box-shadow:0 2px 10px #0002}}
   </style></head><body>${labels}<script>window.addEventListener("afterprint",()=>{if(window.opener)window.opener.postMessage({type:"SYP_STICKER_PRINT_FINISHED"},window.location.origin)},{once:true});window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`;
@@ -1845,7 +1849,6 @@ function buildReceiptHtml(payload: ReceiptPayload) {
   } = payload;
   const isEco = receiptStyle === "eco";
   const isPremium = receiptStyle === "premium";
-  const qrImage = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=6&format=png&data=${encodeURIComponent(qrTarget)}`;
   const dateText = completedAt.toLocaleString("en-PH", {
     timeZone: "Asia/Manila",
     month: "short",
@@ -1921,7 +1924,7 @@ function buildReceiptHtml(payload: ReceiptPayload) {
   .site { font-size: 12px; font-weight: 900; margin-top: 2px; }
   .quote { text-align: center; font-size: 10.5px; font-style: italic; margin: 6px 2px 3px; }
   .quote-id { text-align: center; font-size: 8.5px; }
-  .disclaimer { text-align: center; font-size: 8.5px; font-weight: 900; letter-spacing: .45px; margin-top: 5px; }
+  .compact-footer { text-align:center;font-size:9px;font-weight:800;margin-top:6px;padding-top:5px;border-top:1px dashed #000; }\n  .disclaimer { text-align: center; font-size: 8.5px; font-weight: 900; letter-spacing: .45px; margin-top: 5px; }
   .thanks { text-align: center; font-size: 10px; margin-top: 3px; }
   @media print { body { width: 80mm; } .receipt { break-after: auto; } }
 </style></head>
@@ -1954,15 +1957,7 @@ function buildReceiptHtml(payload: ReceiptPayload) {
   </section>
   ${loyaltySection}
   <div class="rule"></div>
-  <section class="qr-wrap">
-    <div class="qr-title">${member ? "SCAN YOUR KASYP ACCOUNT" : "SCAN TO CREATE KASYP ACCOUNT"}</div>
-    <img src="${qrImage}" alt="${member ? "QR code for member account" : "QR code to create KaSYP account"}" />
-    <div class="qr-copy">${member ? `${escapeReceiptText(member.member_code)} · View updated stamps and rewards` : "New customer · Register and start earning stamps"}</div>
-    <div class="site">syponcafe.shop</div>
-  </section>
-  <div class="rule"></div>
-  <blockquote class="quote">“${escapeReceiptText(quote.text)}”</blockquote>
-  <div class="quote-id">Quote #${String(quote.id).padStart(4, "0")} · ${escapeReceiptText(quote.category)}</div>
+  <div class="compact-footer">syponcafe.shop · Thank you, KaSYP!</div>
   <div class="disclaimer">THIS IS NOT AN OFFICIAL RECEIPT</div>
   <div class="thanks">Order confirmation only · Thank you, KaSYP!</div>
 </main>
