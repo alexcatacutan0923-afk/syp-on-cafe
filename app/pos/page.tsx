@@ -1844,7 +1844,7 @@ function buildStickerHtml(payload: {
 function buildReceiptHtml(payload: ReceiptPayload) {
   const {
     receiptNo, completedAt, cart, subtotal, discount, discountReason, total, payment, cash, change,
-    customerQuery, cashierName, addStamp, orderNote, receiptStyle, quote, seasonalTheme, qrTarget, member, stampWasAdded, rewardWasClaimed, rewardDiscount,
+    customerQuery, cashierName, addStamp, orderNote, receiptStyle, quote, seasonalTheme, member, stampWasAdded, rewardWasClaimed, rewardDiscount,
     orderType, deliveryMobile, deliveryAddress, deliveryLandmark, deliveryFee,
   } = payload;
   const isEco = receiptStyle === "eco";
@@ -1924,7 +1924,8 @@ function buildReceiptHtml(payload: ReceiptPayload) {
   .site { font-size: 12px; font-weight: 900; margin-top: 2px; }
   .quote { text-align: center; font-size: 10.5px; font-style: italic; margin: 6px 2px 3px; }
   .quote-id { text-align: center; font-size: 8.5px; }
-  .compact-footer { text-align:center;font-size:9px;font-weight:800;margin-top:6px;padding-top:5px;border-top:1px dashed #000; }\n  .disclaimer { text-align: center; font-size: 8.5px; font-weight: 900; letter-spacing: .45px; margin-top: 5px; }
+  .compact-footer { text-align:center;font-size:9px;font-weight:800;margin-top:6px;padding-top:5px;border-top:1px dashed #000; }
+  .disclaimer { text-align: center; font-size: 8.5px; font-weight: 900; letter-spacing: .45px; margin-top: 5px; }
   .thanks { text-align: center; font-size: 10px; margin-top: 3px; }
   @media print { body { width: 80mm; } .receipt { break-after: auto; } }
 </style></head>
