@@ -178,7 +178,7 @@ async function printReceiptDirectQz(receiptHtml: string, jobName: string) {
   if (!receiptPrinter) throw new Error("Hindi makita ang EPSON TM-T88IV Receipt sa QZ Tray.");
 
   // Render the actual receipt first, then size the QZ page to its content height.
-  const printableHtml = receiptHtml.replace(/<script[\\s\\S]*?<\\/script>/gi, "");
+  const printableHtml = receiptHtml.replace(/<script[\s\S]*?<\/script>/gi, "");
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed;left:-10000px;top:0;width:302px;height:1px;border:0;visibility:hidden";
@@ -205,8 +205,8 @@ async function printReceiptDirectQz(receiptHtml: string, jobName: string) {
     if (!receipt) throw new Error("Hindi makita ang receipt content.");
     const heightPx = Math.max(receipt.scrollHeight, receipt.getBoundingClientRect().height);
     receiptHeight = Math.max(45, Math.ceil(heightPx * 25.4 / 96) + 4);
-    const styles = Array.from(doc.querySelectorAll("style")).map(style => style.textContent || "").join("\\n")
-      .replace(/@page\\s*\\{[^}]*\\}/i, "@page{size:80mm " + receiptHeight + "mm;margin:0}");
+    const styles = Array.from(doc.querySelectorAll("style")).map(style => style.textContent || "").join("\n")
+      .replace(/@page\s*\{[^}]*\}/i, "@page{size:80mm " + receiptHeight + "mm;margin:0}");
     markup = '<!doctype html><html><head><meta charset="utf-8"><style>' +
       styles +
       'html,body{display:block!important;width:80mm!important;min-width:80mm!important;max-width:80mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#000!important}body{width:80mm!important}</style></head><body>' +
