@@ -1833,7 +1833,7 @@ function buildStickerHtml(payload: {
     .customer b{font-size:10pt;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .sticker main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:1mm 0}
     .sticker h1{font-size:24pt;line-height:1.02;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:1mm 0 0;overflow-wrap:anywhere}
-    .details{display:flex;flex-wrap:wrap;gap:1mm 2mm;border-top:.3mm solid #111;padding-top:1.2mm;font-size:8pt;font-weight:900}
+    .details{display:flex;flex-wrap:wrap;gap:1mm 2mm;border-top:0;padding-top:.4mm;font-size:8pt;font-weight:900}
     .details span{white-space:nowrap}
     .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}.sticker-quote{font-size:5.8pt;line-height:1.1;font-style:italic;text-align:center;margin-top:1mm;max-height:4mm;overflow:hidden}
     footer{display:flex;justify-content:space-between;gap:2mm;border-top:.25mm dashed #555;padding-top:1mm;margin-top:auto;font-size:6pt;font-weight:700}
@@ -1888,7 +1888,7 @@ function buildReceiptHtml(payload: ReceiptPayload) {
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #fff; color: #000; }
   body { width: 80mm; font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; line-height: 1.25; }
-  .receipt { width: 72mm; margin: 0 auto; padding: 3mm 1mm 4mm; }
+  .receipt { width: 72mm; margin: 0 auto; padding: 2mm 1mm 1mm; }
   .center { text-align: center; }
   .brand { font-size: 20px; font-weight: 900; letter-spacing: .7px; margin: 0; }
   .tagline { font-size: 10px; letter-spacing: 1.1px; margin-top: 1px; }
@@ -1960,7 +1960,6 @@ function buildReceiptHtml(payload: ReceiptPayload) {
   <div class="rule"></div>
   <div class="compact-footer">syponcafe.shop · Thank you, KaSYP!</div>
   <div class="disclaimer">THIS IS NOT AN OFFICIAL RECEIPT</div>
-  <div class="thanks">Order confirmation only · Thank you, KaSYP!</div>
 </main>
 <script>
   const qr = document.querySelector('.qr-wrap img');
