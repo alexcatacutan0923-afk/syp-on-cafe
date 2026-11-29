@@ -1521,7 +1521,7 @@ export default function PosPage() {
             )}
             {selectedMember && selectedMember.stamps >= 10 && !eligibleRewardLine && <small className="reward-discount-note">Add an eligible 16oz Coffee, Matcha, Milky, or Signature drink to redeem.</small>}
             {redeemFreeDrink && <small className="reward-discount-note">Free 16oz drink discount: {money(loyaltyRewardDiscount)}</small>}
-            <label><input type="checkbox" checked={autoPrint} onChange={(event) => setAutoPrint(event.target.checked)} /> Auto-print receipt</label>
+            <label><input type="checkbox" checked={autoPrint} onChange={(event) => setAutoPrint(event.target.checked)} /> Auto-print standard sticker + receipt</label>
             <label className="receipt-style-field">
               <span>Receipt style</span>
               <select value={receiptStyle} onChange={(event) => setReceiptStyle(event.target.value as ReceiptStyle)}>
@@ -1803,9 +1803,7 @@ function buildStickerHtml(payload: {
           `${item.customization.sugar} sugar`,
           item.customization.ice,
           item.customization.espressoShots > 2 ? `${item.customization.espressoShots} shots` : "",
-          item.customization.flavor,
           ...item.customization.addons.map((addon) => addon.name),
-          item.customization.notes,
         ].filter(Boolean);
     return `<article class="sticker">
       <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(queueNo)}</span></header>
