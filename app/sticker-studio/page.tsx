@@ -421,6 +421,43 @@ export default function StickerStudioPage() {
       .ref-foot{border-top:.45mm solid #000;padding:0 1.8mm;display:flex;align-items:center;justify-content:space-between;gap:1.5mm;font-size:5pt;font-weight:900;background:#fff;min-width:0}
       .ref-foot-customer{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
       .ref-foot-loc{font-size:4.2pt;white-space:nowrap;flex-shrink:0}
+
+      /* Reference sticker design from the supplied file — fitted to the existing 80 × 50 mm landscape print frame */
+      .art.ref-art.simple-sticker{box-sizing:border-box!important;width:${stickerInnerWidth}mm!important;height:${stickerInnerHeight}mm!important;min-width:${stickerInnerWidth}mm!important;min-height:${stickerInnerHeight}mm!important;max-width:${stickerInnerWidth}mm!important;max-height:${stickerInnerHeight}mm!important;margin:0!important;padding:1.3mm!important;border:.45mm solid #000!important;border-radius:0!important;background:#fff!important;color:#000!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:.35mm!important;overflow:hidden!important;font-family:Arial,Helvetica,sans-serif!important;transform:translate(-50%,-50%)!important}
+      .simple-sticker-brand{display:flex;flex:0 0 6.5mm;min-height:6.5mm;align-items:center;justify-content:center;gap:1.5mm;text-align:left;border-bottom:.25mm solid #000;padding:0 0 .5mm}
+      .simple-sticker-logo{display:block;width:7mm;height:6mm;max-width:7mm;max-height:6mm;object-fit:contain;filter:grayscale(1) contrast(1.8);flex:0 0 7mm}
+      .simple-sticker-brand>div{display:flex;flex-direction:column;align-items:flex-start;gap:.3mm}
+      .simple-sticker-brand strong{font-size:8pt;line-height:1;font-weight:900;letter-spacing:.03em}
+      .simple-sticker-brand span{font-size:4.5pt;line-height:1;font-weight:800;letter-spacing:.05em}
+      .simple-sticker-order-row{display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin:.5mm 0 0;text-align:center}
+      .simple-sticker-order{font-size:5.8pt;line-height:1.1;font-weight:900;text-align:center;white-space:nowrap}
+      .simple-sticker-made{text-align:center;font-size:6pt;font-weight:900;line-height:1.05;margin:.5mm 0}
+      .simple-sticker-product{display:flex;flex:1 1 auto;min-height:0;align-items:center;justify-content:center;padding:.4mm 0}
+      .simple-sticker-drink{display:block;width:100%;max-height:13mm;box-sizing:border-box;margin:0;padding:1mm!important;border:.65mm solid #000;border-radius:1mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif!important;font-weight:1000!important;line-height:.98!important;letter-spacing:-.025em!important;text-align:center!important;text-transform:uppercase!important;overflow-wrap:anywhere!important;text-shadow:.15px 0 #000,-.15px 0 #000!important}
+      .simple-sticker-options{display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:1.2mm;flex-wrap:wrap;white-space:normal;font-size:6pt;font-weight:900;line-height:1.1;padding:.4mm 0}
+      .simple-sticker-qr-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm;flex:0 0 10mm;min-height:10mm;margin:.4mm 0 0}
+      .simple-sticker-qr-box{box-sizing:border-box;min-width:0;overflow:hidden;border:.25mm solid #000;border-radius:1mm;padding:.45mm;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:1mm}
+      .simple-sticker-qr-box img{display:block;width:8.5mm;height:8.5mm;max-width:8.5mm;max-height:8.5mm;object-fit:contain;image-rendering:pixelated}
+      .simple-sticker-qr-box strong{font-size:4.5pt;font-weight:900;text-align:center;line-height:1.05;overflow-wrap:anywhere}
+      .simple-sticker-qr-box span{font-size:4pt;font-weight:800;text-align:center}
+      .simple-sticker-quote{flex:0 0 auto;max-height:4.5mm;overflow:hidden;border-top:.25mm solid #000;border-bottom:.25mm solid #000;text-align:center;font-size:5pt!important;font-weight:800!important;font-style:italic!important;line-height:1.1!important;padding:.55mm .4mm;margin:.3mm 0 0;overflow-wrap:anywhere}
+      .simple-sticker-bottom{display:flex;flex:0 0 3mm;align-items:center;justify-content:space-between;border-top:.25mm dashed #000;padding-top:.45mm;margin-top:auto;font-size:4.8pt;font-weight:900;line-height:1}
+      .preview-art .art.ref-art.simple-sticker{box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:3cqh 2.5cqw!important;border-width:.4cqh!important;border-radius:0!important;display:flex!important;flex-direction:column!important;gap:.7cqh!important;transform:none!important}
+      .preview-art .simple-sticker-brand{flex-basis:14cqh;min-height:14cqh;gap:2cqw}
+      .preview-art .simple-sticker-logo{width:9cqw;height:12cqh;max-width:9cqw;max-height:12cqh;flex-basis:9cqw}
+      .preview-art .simple-sticker-brand strong{font-size:clamp(8px,4cqh,15px)!important}
+      .preview-art .simple-sticker-brand span{font-size:clamp(5px,2.2cqh,9px)!important}
+      .preview-art .simple-sticker-order{font-size:clamp(6px,2.8cqh,11px)!important}
+      .preview-art .simple-sticker-made{font-size:clamp(6px,2.7cqh,11px)!important}
+      .preview-art .simple-sticker-drink{font-size:clamp(12px,7cqh,26px)!important;max-height:28cqh!important}
+      .preview-art .simple-sticker-options{font-size:clamp(6px,2.8cqh,11px)!important}
+      .preview-art .simple-sticker-qr-row{flex-basis:22cqh;min-height:22cqh;gap:1.5cqw}
+      .preview-art .simple-sticker-qr-box img{width:15cqh;height:15cqh;max-width:15cqh;max-height:15cqh}
+      .preview-art .simple-sticker-qr-box strong{font-size:clamp(5px,2cqh,9px)!important}
+      .preview-art .simple-sticker-qr-box span{font-size:clamp(5px,1.7cqh,8px)!important}
+      .preview-art .simple-sticker-quote{font-size:clamp(6px,2.3cqh,10px)!important;max-height:10cqh}
+      .preview-art .simple-sticker-bottom{font-size:clamp(5px,2.1cqh,9px)!important}
+
       .print-sheet .art.ref-art{width:${stickerInnerWidth}mm!important;height:${stickerInnerHeight}mm!important;min-width:${stickerInnerWidth}mm!important;max-width:${stickerInnerWidth}mm!important;min-height:${stickerInnerHeight}mm!important;max-height:${stickerInnerHeight}mm!important;padding:0!important;margin:0!important;border:.55mm solid #000!important;display:grid!important;grid-template-rows:9.5mm minmax(0,1fr) 5.5mm!important;transform:translate(-50%,-50%)!important;box-sizing:border-box!important}
       .print-sheet .ref-top-brand img{width:7mm!important;height:7mm!important}
       .print-sheet .ref-mid-right img{width:15.5mm!important;height:15.5mm!important}
@@ -562,39 +599,24 @@ function ReceiptArt({items,cashReceived,paymentMethod,paymentStatus,additionalCh
   </main></div>;
 }
 function StickerArt({sticker}:{sticker:Sticker}){
-  const len = sticker.drink.trim().length;
-  const drinkFontSize = len <= 12 ? 14 : len <= 18 ? 12 : len <= 24 ? 10.5 : 9;
-
-  return <div className="art ref-art">
-    <div className="ref-top">
-      <div className="ref-top-brand">
-        <img src={LOGO_URL} alt="SYP ON CAFÉ logo"/>
-        <strong>SYP ON CAFÉ</strong>
-      </div>
-      <div className="ref-top-badges">
-        <span className="ref-badge-order">ORDER #{sticker.orderNo}</span>
-        <span className="ref-badge-size">{sticker.size}</span>
-      </div>
+  const drinkFontSize=Math.min(25,Math.max(13,390/Math.max(12,sticker.drink.trim().length)));
+  const rawDate=sticker.createdAt||stamp();
+  const parsedDate=new Date(rawDate);
+  const orderDate=Number.isNaN(parsedDate.getTime())?rawDate:new Intl.DateTimeFormat("en-PH",{timeZone:"Asia/Manila",month:"short",day:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}).format(parsedDate);
+  return <div className="art ref-art simple-sticker">
+    <header className="simple-sticker-brand">
+      <img className="simple-sticker-logo" src={LOGO_URL} alt="Syp On Café logo"/>
+      <div><strong>SYP ON CAFÉ</strong><span>STREET · ICED · BREWED</span></div>
+    </header>
+    <div className="simple-sticker-order-row"><div className="simple-sticker-order">ORDER #{sticker.orderNo} · {orderDate}</div></div>
+    <div className="simple-sticker-made">MADE FOR: {sticker.customer.trim()||"OUR KA-SYP"}</div>
+    <div className="simple-sticker-product"><div className="simple-sticker-drink" style={{fontSize:drinkFontSize+"pt"}}>{sticker.drink}</div></div>
+    <div className="simple-sticker-options"><strong>{sticker.size}</strong><span>·</span><span>{sticker.sugar.toUpperCase()}</span><span>·</span><span>{sticker.ice.toUpperCase()}</span></div>
+    <div className="simple-sticker-qr-row">
+      <div className="simple-sticker-qr-box"><img src={MEMBERSHIP_QR_URL} alt="KaSYP membership QR"/><strong>KASYP MEMBERSHIP</strong></div>
+      <div className="simple-sticker-qr-box"><img src={WIFI_QR_URL} alt="Free WiFi QR"/><div><strong>FREE WI-FI</strong><span>Syp On Café</span></div></div>
     </div>
-    <div className="ref-mid">
-      <div className="ref-mid-left">
-        <div>
-          <div className="ref-drink" style={{fontSize: drinkFontSize + "pt"}}>{sticker.drink}</div>
-          <div className="ref-specs">{sticker.sugar} • {sticker.ice}</div>
-          {sticker.note && <div className="ref-note">NOTE: {sticker.note}</div>}
-        </div>
-        <div className="ref-quote-box">“{sticker.quote}”</div>
-      </div>
-      <div className="ref-mid-right">
-        <img src={QR_URL} alt="QR code linking to SYP ON CAFÉ social media"/>
-        <strong>SCAN &amp; TAG</strong>
-        <span>@SYPONCAFE</span>
-        <small className="ref-qr-caption">SHARE YOUR SYP MOMENT WITH US</small>
-      </div>
-    </div>
-    <div className="ref-foot">
-      <span className="ref-foot-customer">TO: {sticker.customer ? sticker.customer.toUpperCase() : "WALK-IN KASYP"}</span>
-      <span className="ref-foot-loc">{sticker.createdAt} • ORANI</span>
-    </div>
+    {sticker.quote?.trim()&&<div className="simple-sticker-quote">“{sticker.quote.trim()}”</div>}
+    <div className="simple-sticker-bottom"><strong>THANK YOU, KASYP!</strong><b>SYP ON CAFÉ</b></div>
   </div>;
 }
