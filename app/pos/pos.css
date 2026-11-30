@@ -769,3 +769,155 @@ body:has(.live-orders-overlay) {
   .delivery-fields { grid-template-columns:1fr; }
   .delivery-fields .delivery-wide { grid-column:auto; }
 }
+
+
+/* ===== SYP POS MOBILE / IPHONE LAYOUT ===== */
+.mobile-pdf-tool {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  margin: 0 0 9px;
+  border: 1px solid rgba(226,173,73,.35);
+  border-radius: 12px;
+  background: linear-gradient(145deg,#19160f,#0e100e);
+}
+.mobile-pdf-copy { display: grid; gap: 4px; }
+.mobile-pdf-copy strong { color: #f2c66d; font-size: 10px; letter-spacing: .08em; }
+.mobile-pdf-copy small { color: #a9afa9; font-size: 9px; line-height: 1.45; }
+.mobile-pdf-input { display: none !important; }
+.pdf-select-button {
+  min-height: 42px; width: 100%; border: 1px solid #bd8b32; border-radius: 9px;
+  background: linear-gradient(135deg,#e3b24e,#9b641c); color: #171008;
+  font-size: 11px; font-weight: 950; cursor: pointer;
+}
+.selected-pdf-row { display: grid; gap: 8px; min-width: 0; }
+.selected-pdf-row span { overflow: hidden; color: #e8e9e5; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.selected-pdf-row a {
+  display: flex; min-height: 40px; align-items: center; justify-content: center;
+  border: 1px solid #4e7944; border-radius: 9px; background: #122013;
+  color: #a7e69b; font-size: 10px; font-weight: 900; text-decoration: none;
+}
+@media (max-width: 760px) {
+  html, body { width: 100% !important; min-width: 0 !important; height: auto !important; min-height: 100% !important; overflow-x: hidden !important; overflow-y: auto !important; }
+  body { -webkit-text-size-adjust: 100%; }
+  .pos-shell {
+    display: flex !important; flex-direction: column !important;
+    width: 100% !important; min-width: 0 !important; height: auto !important;
+    min-height: 100svh !important; overflow: visible !important;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    display: grid !important; grid-template-columns: minmax(0,1fr) auto !important;
+    gap: 9px !important; width: 100% !important; height: auto !important;
+    min-height: 0 !important; padding: 10px !important;
+  }
+  .brand-block { grid-column: 1; min-width: 0; }
+  .brand-mark { width: 37px; height: 37px; flex: 0 0 37px; }
+  .brand-copy h1 { font-size: 12px; }
+  .brand-copy p { font-size: 8px; }
+  .cashier-card { grid-column: 2; grid-row: 1; padding-left: 7px; }
+  .cashier-card .avatar { width: 30px; height: 30px; }
+  .cashier-copy span { font-size: 8px; }
+  .cashier-copy select { max-width: 78px; font-size: 11px; }
+  .clock { display: none !important; }
+  .global-search { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 42px; }
+  .global-search input { min-width: 0; font-size: 13px; }
+  .global-search kbd { display: none; }
+  .display-tools {
+    grid-column: 1 / -1; grid-row: 3; display: flex !important;
+    gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px;
+  }
+  .display-tools a { flex: 0 0 auto; padding: 7px 9px; font-size: 9px; }
+  .workspace {
+    display: flex !important; flex-direction: column !important;
+    width: 100% !important; min-width: 0 !important; min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .categories-panel {
+    order: 0; display: block !important; width: 100% !important;
+    min-height: 0 !important; padding: 10px !important; border-right: 0 !important;
+    border-bottom: 1px solid var(--line);
+  }
+  .category-list {
+    display: flex !important; gap: 7px; width: 100%; overflow-x: auto !important;
+    overflow-y: hidden !important; padding: 2px 1px 6px;
+  }
+  .category-button {
+    flex: 0 0 auto; width: auto !important; min-width: max-content;
+    height: 43px !important; margin: 0 !important; padding: 7px 11px !important;
+  }
+  .category-button small, .top-seller-card { display: none !important; }
+  .category-button strong { font-size: 10px; }
+  .products-panel {
+    order: 1; display: flex !important; width: 100% !important;
+    min-height: 0 !important; padding: 12px 10px !important; border-right: 0 !important;
+  }
+  .panel-heading { height: auto !important; min-height: 42px; align-items: center !important; }
+  .panel-heading h2 { font-size: 14px; }
+  .panel-heading p { font-size: 9px; }
+  .view-toggle { display: none !important; }
+  .product-grid {
+    display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    grid-auto-rows: minmax(190px,auto) !important; gap: 9px !important;
+    width: 100%; max-height: none !important; overflow: visible !important; padding: 0 !important;
+  }
+  .product-card { min-width: 0; min-height: 190px; }
+  .product-image { height: clamp(105px,32vw,145px) !important; }
+  .product-info { padding: 8px !important; }
+  .product-info h3 { font-size: 11px; }
+  .product-info strong { font-size: 15px; }
+  .product-info button { width: 34px; height: 34px; }
+  .cart-panel {
+    order: 2; display: flex !important; width: 100% !important;
+    min-height: 260px !important; padding: 12px 10px !important;
+    border-right: 0 !important; border-top: 1px solid var(--line);
+  }
+  .cart-items { flex: 0 1 auto !important; min-height: 85px; max-height: 34svh; overflow: auto !important; }
+  .cart-item { grid-template-columns: 42px minmax(0,1fr) auto 48px !important; gap: 6px !important; padding: 8px !important; }
+  .cart-item img { width: 42px !important; height: 48px !important; }
+  .cart-main small { font-size: 8px !important; }
+  .qty-control button { width: 27px; height: 32px; }
+  .qty-control b { width: 22px; }
+  .cart-summary { padding-top: 10px !important; }
+  .cart-summary .manual-discount-panel { padding: 11px !important; gap: 8px !important; }
+  .cart-summary .discount-quick-buttons { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
+  .checkout-panel {
+    order: 3; display: block !important; width: 100% !important;
+    min-height: 0 !important; padding: 10px !important;
+    overflow: visible !important; border-right: 0 !important; border-top: 1px solid var(--line);
+  }
+  .checkout-card { padding: 12px !important; margin-bottom: 9px !important; }
+  .checkout-card h3 { font-size: 10px !important; }
+  .customer-box > input { height: 43px !important; font-size: 13px !important; }
+  .payment-tabs button { height: 43px !important; font-size: 12px !important; }
+  .safe421-keypad button, .cash-buttons button { min-height: 42px !important; font-size: 13px !important; }
+  .checkout-button { position: sticky; bottom: 8px; z-index: 20; height: 58px !important; margin: 8px 0 12px; }
+  .reprint-button { min-height: 43px !important; height: auto !important; font-size: 10px !important; }
+  .footer-bar {
+    display: flex !important; flex-wrap: wrap; gap: 8px;
+    width: 100% !important; min-height: 50px; height: auto !important;
+    padding: 10px !important;
+  }
+  .version-card { flex: 1 1 100%; }
+  .shortcuts, .system-status { display: none !important; }
+  .live-orders-actions { width: 100%; display: flex; gap: 8px; }
+  .live-orders-actions button { flex: 1; min-height: 38px; }
+  .customizer-backdrop { place-items: end center !important; padding: 0 !important; }
+  .customizer-modal {
+    width: 100% !important; max-width: 100% !important; max-height: 94svh !important;
+    border-radius: 18px 18px 0 0 !important;
+  }
+  .customizer-header { min-height: 76px !important; padding: 10px 12px !important; }
+  .customizer-product img { width: 52px !important; height: 52px !important; }
+  .customizer-product h2 { font-size: 17px !important; }
+  .customizer-body { display: grid !important; grid-template-columns: 1fr !important; padding: 10px !important; }
+  .option-section:last-child { grid-column: auto !important; }
+  .customizer-footer { min-height: 66px !important; padding: 9px 12px !important; }
+  .customizer-footer button { min-width: 0 !important; flex: 1; height: 46px !important; }
+}
+@media (max-width: 380px) {
+  .product-grid { grid-auto-rows: minmax(175px,auto) !important; }
+  .product-info h3 { font-size: 10px !important; }
+  .cart-item { grid-template-columns: 36px minmax(0,1fr) auto 42px !important; }
+  .cart-item img { width: 36px !important; height: 42px !important; }
+}
