@@ -284,7 +284,7 @@ type CartItem = Product & {
   customization: Customization;
 };
 
-const products: Product[] = [
+const fallbackProducts: Product[] = [
   { id: "americano-16", name: "Americano", size: "16oz", price: 69, category: "Coffee", image: "/products/iced-americano-official.webp" },
   { id: "americano-22", name: "Americano", size: "22oz", price: 79, category: "Coffee", image: "/products/iced-americano-official.webp" },
   { id: "spanish-16", name: "Spanish Latte", size: "16oz", price: 89, category: "Coffee", image: "/products/spanish-latte.webp", bestseller: true },
@@ -375,6 +375,9 @@ const money = (value: number) => `₱${Math.max(0, value).toLocaleString("en-PH"
 
 export default function PosPage() {
   const [category, setCategory] = useState<Category>("All");
+  const [products, setProducts] = useState<Product[]>(fallbackProducts);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [menuLoadError, setMenuLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [payment, setPayment] = useState<Payment>("Cash");
@@ -428,6 +431,74 @@ export default function PosPage() {
   const searchRef = useRef<HTMLInputElement>(null);
   const holdThankYouRef = useRef(false);
   const thankYouTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadLiveMenu() {
+      setMenuLoading(true);
+      setMenuLoadError("");
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,name,category,image,price16,price22,available,temperature,size_small_label,size_large_label")
+        .eq("available", true)
+        .order("id", { ascending: true });
+
+      if (!active) return;
+      if (error) {
+        console.error("POS menu sync error:", error);
+        setMenuLoadError("Hindi ma-load ang live menu. Ipinapakita muna ang naka-save na menu.");
+        setProducts(fallbackProducts);
+        setMenuLoading(false);
+        return;
+      }
+
+      const allowedCategories = new Set(["Coffee", "Milky", "Matcha", "Signature", "Soda", "Fries"]);
+      const liveProducts: Product[] = (data ?? []).flatMap((row: any) => {
+        const categoryName = String(row.category ?? "").trim();
+        if (!allowedCategories.has(categoryName)) return [];
+        const isHot = row.temperature === "hot";
+        const smallSize = String(row.size_small_label || (isHot ? "8oz" : "16oz"));
+        const largeSize = row.price22 == null ? null : String(row.size_large_label || (isHot ? "12oz" : "22oz"));
+        const base = {
+          name: String(row.name || "").trim(),
+          category: categoryName as Exclude<Category, "All" | "ADDS">,
+          image: String(row.image || ""),
+          bestseller: /spanish latte|biscoff matcha|syp choco boom|caramel macchiato|matcha latte/i.test(String(row.name || "")),
+        };
+        if (!base.name) return [];
+        const variants: Product[] = [{
+          id: `db-${row.id}-small`,
+          ...base,
+          size: smallSize,
+          price: Number(row.price16 || 0),
+        }];
+        if (largeSize) variants.push({
+          id: `db-${row.id}-large`,
+          ...base,
+          size: largeSize,
+          price: Number(row.price22 || 0),
+        });
+        return variants.filter((item) => Number.isFinite(item.price) && item.price >= 0);
+      });
+
+      setProducts(liveProducts);
+      setMenuLoading(false);
+    }
+
+    void loadLiveMenu();
+    const channel = supabase
+      .channel("pos-live-menu")
+      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, () => {
+        void loadLiveMenu();
+      })
+      .subscribe();
+
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
