@@ -424,6 +424,7 @@ export default function PosPage() {
   const [customNotes, setCustomNotes] = useState("");
   const [shiftStats, setShiftStats] = useState<ShiftStats>({ sales: 0, orders: 0, members: 0, freeDrinks: 0, loading: true, error: "" });
   const [cashierName, setCashierName] = useState("Alex");
+  const [cashierPickerOpen, setCashierPickerOpen] = useState(true);
   const [pendingOnlineOrders, setPendingOnlineOrders] = useState(0);
   const [onlineOrderAlert, setOnlineOrderAlert] = useState<string | null>(null);
   const [onlineSoundEnabled, setOnlineSoundEnabled] = useState(false);
@@ -1316,7 +1317,24 @@ export default function PosPage() {
 
   return (
     <main className="pos-shell">
-      {notice && <div className="pos-toast" role="status">✓ {notice}</div>}
+      {cashierPickerOpen && (
+        <div role="dialog" aria-modal="true" aria-labelledby="cashier-picker-title" style={{ position: "fixed", inset: 0, zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: "rgba(8, 12, 10, .88)", backdropFilter: "blur(8px)" }}>
+          <section style={{ width: "min(100%, 440px)", padding: 28, borderRadius: 22, background: "#171d19", color: "#fff", border: "1px solid rgba(255,255,255,.14)", boxShadow: "0 24px 80px rgba(0,0,0,.45)" }}>
+            <div style={{ color: "#b7d6a6", fontSize: 12, fontWeight: 900, letterSpacing: ".18em", textAlign: "center" }}>SYP ON CAFÉ · POS</div>
+            <h2 id="cashier-picker-title" style={{ margin: "10px 0 6px", textAlign: "center", fontSize: 27, fontWeight: 950 }}>WHO IS THE CASHIER?</h2>
+            <p style={{ margin: "0 0 22px", textAlign: "center", color: "#b9c2bc", fontSize: 14 }}>Piliin muna kung sino ang naka-duty bago mag-start.</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+              {["Jojo", "Alex", "Carl"].map((name) => (
+                <button key={name} type="button" onClick={() => updateCashierName(name)} aria-pressed={cashierName === name} style={{ minHeight: 76, borderRadius: 14, border: cashierName === name ? "2px solid #b7d6a6" : "1px solid #536057", background: cashierName === name ? "#314334" : "#222b25", color: "#fff", fontSize: 18, fontWeight: 900, cursor: "pointer" }}>
+                  {cashierName === name ? "✓ " : ""}{name}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setCashierPickerOpen(false)} style={{ width: "100%", minHeight: 52, marginTop: 18, border: 0, borderRadius: 14, background: "#c8e0b7", color: "#172018", fontSize: 16, fontWeight: 950, cursor: "pointer" }}>CONTINUE TO POS</button>
+          </section>
+        </div>
+      )}
+      {notice && <div className="pos-toast" role="status">✓ {notice}</div>
       {liveOrdersOpen && (
         <div className="live-orders-overlay" role="dialog" aria-modal="true" aria-label="Live online orders">
           <section className="live-orders-window">
