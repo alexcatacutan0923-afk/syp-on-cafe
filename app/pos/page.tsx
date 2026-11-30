@@ -397,12 +397,17 @@ export default function PosPage() {
   const [autoPrint, setAutoPrint] = useState(true);
   const [lastReceiptHtml, setLastReceiptHtml] = useState("");
   const [lastStickerHtml, setLastStickerHtml] = useState("");
+  const [selectedPdfName, setSelectedPdfName] = useState("");
+  const [selectedPdfUrl, setSelectedPdfUrl] = useState("");
+  const pdfFileInputRef = useRef<HTMLInputElement>(null);
+  const selectedPdfUrlRef = useRef<string | null>(null);
   const [savingSale, setSavingSale] = useState(false);
   const [displayRevision, setDisplayRevision] = useState(0);
   const [receiptStyle, setReceiptStyle] = useState<ReceiptStyle>("eco");
   const [orderNote, setOrderNote] = useState("");
   const [now, setNow] = useState(new Date());
   const [notice, setNotice] = useState("");
+  useEffect(() => () => { if (selectedPdfUrlRef.current) URL.revokeObjectURL(selectedPdfUrlRef.current); }, []);
   const [lastAdded, setLastAdded] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [temperature, setTemperature] = useState<"Iced" | "Hot">("Iced");
@@ -1629,6 +1634,42 @@ export default function PosPage() {
             <small>QR to KaSYP registration is always printed in every style.</small>
           </div>
 
+          <section className="mobile-pdf-tool">
+            <div className="mobile-pdf-copy">
+              <strong>PRINT A PDF ON IPHONE</strong>
+              <small>Select a PDF from Files, then open it in Safari to use Share → Print / AirPrint.</small>
+            </div>
+            <input
+              ref={pdfFileInputRef}
+              className="mobile-pdf-input"
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+                  setNotice("PDF files only. Please select a .pdf file.");
+                  event.target.value = "";
+                  return;
+                }
+                if (selectedPdfUrlRef.current) URL.revokeObjectURL(selectedPdfUrlRef.current);
+                const url = URL.createObjectURL(file);
+                selectedPdfUrlRef.current = url;
+                setSelectedPdfUrl(url);
+                setSelectedPdfName(file.name);
+                setNotice("PDF ready. Tap Open PDF, then Share → Print on your iPhone.");
+              }}
+            />
+            <button type="button" className="pdf-select-button" onClick={() => pdfFileInputRef.current?.click()}>
+              {selectedPdfName ? "CHANGE PDF FILE" : "SELECT PDF FILE"}
+            </button>
+            {selectedPdfName && (
+              <div className="selected-pdf-row">
+                <span title={selectedPdfName}>📄 {selectedPdfName}</span>
+                <a href={selectedPdfUrl} target="_blank" rel="noopener noreferrer">OPEN PDF / PRINT</a>
+              </div>
+            )}
+          </section>
           <button
             className="reprint-button"
             disabled={!lastStickerHtml || savingSale}
