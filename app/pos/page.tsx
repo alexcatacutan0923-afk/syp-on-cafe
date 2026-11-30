@@ -1938,7 +1938,14 @@ function buildStickerHtml(payload: {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const labels = cart.flatMap((item) => Array.from({ length: Math.max(1, item.qty) }, (_, index) => {
+  const totalStickerCount = cart.reduce((sum, item) => sum + Math.max(1, item.qty), 0);
+  let stickerSequence = 0;
+  const labels = cart.flatMap((item) => Array.from({ length: Math.max(1, item.qty) }, () => {
+    stickerSequence += 1;
+    const stickerSuffix = String(stickerSequence).padStart(2, "0");
+    const stickerQueueNo = `${queueNo}-${stickerSuffix}`;
+    const stickerReceiptNo = `${receiptNo}-${stickerSuffix}`;
+    const stickerQuote = chooseReceiptQuote(completedAt);
     const details = item.category === "Fries"
       ? [item.size, item.customization.flavor, ...item.customization.addons.map((addon) => addon.name)].filter(Boolean)
       : [
@@ -1950,15 +1957,15 @@ function buildStickerHtml(payload: {
           ...item.customization.addons.map((addon) => addon.name),
         ].filter(Boolean);
     const drinkNameLength = item.name.trim().length;
-    const drinkNameFontSize = drinkNameLength > 25 ? 11 : drinkNameLength > 20 ? 13 : drinkNameLength > 15 ? 16 : drinkNameLength > 12 ? 20 : 24;
+    const drinkNameFontSize = drinkNameLength > 25 ? 10 : drinkNameLength > 20 ? 11 : drinkNameLength > 15 ? 13 : drinkNameLength > 12 ? 15 : 18;
     return `<article class="sticker">
-      <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(queueNo)}</span></header>
+      <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(stickerQueueNo)}</span></header>
       <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="SYP social QR code"></section>
       <main><small>YOUR DRINK</small><h1 style="font-size:${drinkNameFontSize}pt">${escapeReceiptText(item.name)}</h1></main>
       <section class="details">${details.map((detail) => `<span>${escapeReceiptText(String(detail))}</span>`).join("")}</section>
       ${item.customization.notes || orderNote ? `<section class="notes">${escapeReceiptText([item.customization.notes, orderNote].filter(Boolean).join(" · "))}</section>` : ""}
-      <section class="sticker-quote">“${escapeReceiptText(quote.text)}”</section>
-      <footer><span>${escapeReceiptText(receiptNo)} · ${dateText}</span><b>${index + 1}/${item.qty}</b></footer>
+      <section class="sticker-quote">“${escapeReceiptText(stickerQuote.text)}”</section>
+      <footer><span>${escapeReceiptText(stickerReceiptNo)} · ${dateText}</span><b>${stickerSuffix}/${String(totalStickerCount).padStart(2, "0")}</b></footer>
     </article>`;
   })).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
@@ -1974,8 +1981,8 @@ function buildStickerHtml(payload: {
     .customer-row{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding-top:1.1mm;min-height:16mm}.customer{display:flex;align-items:baseline;gap:2mm;min-width:0;flex:1}.sticker-qr{width:15mm;height:15mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:6.5pt;font-weight:900;letter-spacing:.08em}
     .customer b{font-size:10pt;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sticker main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:1mm 0}
-    .sticker h1{font-size:24pt;line-height:1.02;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:1mm 0 0;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+    .sticker main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:.5mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1.1}.sticker h1{display:block;flex:none;line-height:.9;max-height:7mm}
+    .sticker h1{font-size:18pt;line-height:.9;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:.5mm 0 0;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
     .details{display:flex;flex-wrap:wrap;gap:1mm 2mm;border-top:0;padding-top:.4mm;font-size:8pt;font-weight:900}
     .details span{white-space:nowrap}
     .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}.sticker-quote{font-size:5.8pt;line-height:1.1;font-style:italic;text-align:center;margin-top:1mm;max-height:4mm;overflow:hidden}
