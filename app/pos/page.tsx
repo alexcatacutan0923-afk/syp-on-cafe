@@ -1967,7 +1967,28 @@ function buildStickerHtml(payload: {
       <section class="sticker-quote">“${escapeReceiptText(stickerQuote.text)}”</section>
       <footer><span>${escapeReceiptText(stickerReceiptNo)} · ${dateText}</span><b>${stickerSuffix}/${String(totalStickerCount).padStart(2, "0")}</b></footer>
     </article>
-    <article class="category-sticker"><b>${escapeReceiptText(item.category === "ADDS" ? "" : item.category.toUpperCase())}</b></article>`;
+    <article class="category-sticker">
+      <svg class="category-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" aria-label="SYP On Cafe camera design">
+        <g fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M36 78V42Q36 24 56 24H112 M688 24H744Q764 24 764 44V78 M36 422V458Q36 476 56 476H112 M688 476H744Q764 476 764 456V422"/>
+          <circle cx="302" cy="62" r="23"/><path d="M306 42L290 66H303L298 83L317 57H304Z" fill="#000" stroke="none"/>
+          <circle cx="368" cy="62" r="22"/><path d="M368 40V84" stroke-width="2"/>
+          <circle cx="734" cy="68" r="23"/><circle cx="710" cy="88" r="23"/><circle cx="758" cy="88" r="23"/>
+          <circle cx="738" cy="236" r="48"/><circle cx="738" cy="236" r="38" fill="#000"/>
+          <path d="M718 318h24q12 0 12 12v24q0 12-12 12h-24z M754 328h12q10 0 10 10v20q0 10-10 10h-12 M770 374h-28v-14"/>
+        </g>
+        <g fill="#000" text-anchor="middle" font-family="Arial,Helvetica,sans-serif">
+          <text x="400" y="76" font-size="31" font-weight="700" letter-spacing="2">00:02:11</text>
+          <text x="400" y="278" font-size="58" font-weight="900" letter-spacing="1">${escapeReceiptText(item.category === "ADDS" ? "" : item.category.toUpperCase())}</text>
+          <g transform="translate(400 372)" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M-54 10h86q-2 45-43 45t-43-45z M32 18h18q22 0 22 18t-22 18H36 M-10 8q-20-20 0-35q18-15 0-31 M8 8q-16-17 2-29"/>
+            <path d="M-8 58q-8 14 7 14h13" />
+          </g>
+          <text x="400" y="458" font-size="27" font-weight="900">SYP ON CAFÉ</text>
+          <text x="400" y="482" font-size="15" letter-spacing="1">— Street • Iced • Brewed —</text>
+        </g>
+      </svg>
+    </article>`;
   })).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
   <style>
@@ -1976,8 +1997,8 @@ function buildStickerHtml(payload: {
     html,body{margin:0;padding:0;width:80mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
     .sticker{width:80mm;height:50mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
     .sticker:last-child,.category-sticker:last-child{page-break-after:auto;break-after:auto}
-    .category-sticker{position:relative;width:80mm;height:50mm;overflow:hidden;page-break-after:always;break-after:page;background:transparent}
-    .category-sticker b{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:22pt;line-height:1;font-weight:950;letter-spacing:.02em;color:#000;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+    .category-sticker{position:relative;width:80mm;height:50mm;overflow:hidden;page-break-after:always;break-after:page;background:#fff}.category-art{display:block;width:80mm;height:50mm;background:#fff;shape-rendering:geometricPrecision}
+    
     .category-sticker:has(b:empty){display:none}
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
     header strong{font-size:12pt;font-weight:950;letter-spacing:.04em}
