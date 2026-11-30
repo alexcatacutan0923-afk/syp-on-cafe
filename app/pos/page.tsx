@@ -2068,8 +2068,8 @@ function buildStickerHtml(payload: {
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;width:80mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
     .sticker{width:80mm;height:50mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
-    .sticker:last-child{page-break-after:always;break-after:page}
-    .camera-sticker{position:relative;width:80mm;height:50mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .camera-sticker:last-child{page-break-after:auto;break-after:auto}
+    .camera-sticker{position:relative;container-type:size;width:80mm;height:50mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
     .camera-sticker img{display:block;width:100%;height:100%;object-fit:fill}
     .camera-sticker-quote{position:absolute;left:12%;top:51%;width:76%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:clamp(9px,2.9cqh,18px);font-weight:800;font-style:italic;line-height:1.15;overflow-wrap:anywhere;padding:1.2cqh 1.5cqw}
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
