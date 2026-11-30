@@ -6,7 +6,7 @@ import { chooseReceiptQuote, getSeasonalReceiptTheme } from "@/lib/receipt-quote
 import { supabase } from "@/lib/supabase";
 import { addCloudStamp, claimCloudFreeDrink, CloudMember, listCloudMembers, searchCloudMembers } from "@/lib/member-cloud";
 
-type Category = "All" | "Coffee" | "Matcha" | "Soda" | "Milky" | "Fries" | "Signature" | "ADDS";
+type Category = "All" | "Coffee" | "Matcha" | "Soda" | "Milky" | "Fries" | "Signature" | "Waffle" | "ADDS";
 type Payment = "Cash" | "GCash" | "Maya";
 type ReceiptStyle = "eco" | "classic" | "premium";
 type DiscountReason = "None" | "Loyalty Reward" | "Promo" | "Senior/PWD" | "Manager Adjustment" | "Other";
@@ -368,9 +368,13 @@ const fallbackProducts: Product[] = [
   { id: "fries-small", name: "SYP Bites", size: "Small", price: 49, category: "Fries", image: "/products/syp-fries.webp" },
   { id: "fries-medium", name: "SYP Cravings", size: "Medium", price: 79, category: "Fries", image: "/products/syp-fries.webp" },
   { id: "fries-barkada", name: "SYP Overload", size: "Barkada", price: 119, category: "Fries", image: "/products/syp-fries.webp" },
+  { id: "waffle-syp", name: "Syp Waffle", size: "Regular", price: 69, category: "Waffle", image: "/products/syp-waffle.webp" },
+  { id: "waffle-cheesy", name: "Syp Cheesy Waffle", size: "Regular", price: 79, category: "Waffle", image: "/products/syp-waffle.webp" },
+  { id: "waffle-hotdog", name: "Syp Hotdog Waffle", size: "Regular", price: 79, category: "Waffle", image: "/products/syp-waffle.webp" },
+  { id: "waffle-chocolate", name: "Syp Chocolate Waffle", size: "Regular", price: 89, category: "Waffle", image: "/products/syp-waffle.webp" },
 ];
 
-const categories: Category[] = ["All", "Coffee", "Matcha", "Soda", "Milky", "Fries", "Signature", "ADDS"];
+const categories: Category[] = ["All", "Coffee", "Matcha", "Soda", "Milky", "Fries", "Waffle", "Signature", "ADDS"];
 const money = (value: number) => `₱${Math.max(0, value).toLocaleString("en-PH")}`;
 
 export default function PosPage() {
@@ -447,7 +451,7 @@ export default function PosPage() {
         return;
       }
 
-      const allowedCategories = new Set(["Coffee", "Milky", "Matcha", "Signature", "Soda", "Fries"]);
+      const allowedCategories = new Set(["Coffee", "Milky", "Matcha", "Signature", "Soda", "Fries", "Waffle"]);
       const liveProducts: Product[] = (data ?? []).flatMap((row: any) => {
         const categoryName = String(row.category ?? "").trim();
         if (!allowedCategories.has(categoryName)) return [];
@@ -476,7 +480,9 @@ export default function PosPage() {
         return variants.filter((item) => Number.isFinite(item.price) && item.price >= 0);
       });
 
-      setProducts(liveProducts);
+      const liveWaffleIds = new Set(liveProducts.filter(item => item.category === "Waffle").map(item => item.name));
+      const missingWaffles = fallbackProducts.filter(item => item.category === "Waffle" && !liveWaffleIds.has(item.name));
+      setProducts([...liveProducts, ...missingWaffles]);
     }
 
     void loadLiveMenu();
@@ -531,7 +537,7 @@ export default function PosPage() {
 
   const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const eligibleRewardLine = cart.find((item) => item.size === "16oz" && !["Soda", "Fries", "ADDS"].includes(item.category));
+  const eligibleRewardLine = cart.find((item) => item.size === "16oz" && !["Soda", "Fries", "Waffle", "ADDS"].includes(item.category));
   const loyaltyRewardDiscount = redeemFreeDrink && selectedMember && selectedMember.stamps >= 10 && eligibleRewardLine ? eligibleRewardLine.unitPrice : 0;
   const total = Math.max(0, subtotal - discount - loyaltyRewardDiscount) + (orderType === "DELIVERY" ? Math.max(0, deliveryFee) : 0);
   const change = payment === "Cash" ? Math.max(0, cash - total) : 0;
@@ -1801,7 +1807,7 @@ export default function PosPage() {
                 </OptionSection>
               )}
 
-              {selectedProduct.category !== "Fries" && selectedProduct.category !== "Soda" && (
+              {selectedProduct.category !== "Fries" && selectedProduct.category !== "Waffle" && selectedProduct.category !== "Soda" && (
                 <OptionSection title="Temperature" subtitle="Serving style">
                   <div className="choice-grid two">
                     {(selectedProduct.name.startsWith("Hot ") ? (["Hot"] as const) : (["Iced"] as const)).map((value) => (
