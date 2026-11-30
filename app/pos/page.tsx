@@ -1334,7 +1334,7 @@ export default function PosPage() {
           </section>
         </div>
       )}
-      {notice && <div className="pos-toast" role="status">✓ {notice}</div>
+      {notice && <div className="pos-toast" role="status">✓ {notice}</div>}
       {liveOrdersOpen && (
         <div className="live-orders-overlay" role="dialog" aria-modal="true" aria-label="Live online orders">
           <section className="live-orders-window">
