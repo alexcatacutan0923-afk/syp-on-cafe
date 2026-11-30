@@ -921,3 +921,7 @@ body:has(.live-orders-overlay) {
   .cart-item { grid-template-columns: 36px minmax(0,1fr) auto 42px !important; }
   .cart-item img { width: 36px !important; height: 42px !important; }
 }
+
+/* PDF handoff is shown on compact/mobile POS screens only. */
+.mobile-pdf-tool { display: none; }
+@media (max-width: 760px) { .mobile-pdf-tool { display: grid !important; } }
