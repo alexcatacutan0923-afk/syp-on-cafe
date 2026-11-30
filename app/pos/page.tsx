@@ -1387,7 +1387,7 @@ export default function PosPage() {
             {categories.map((item) => (
               <button key={item} onClick={() => setCategory(item)} className={`category-button ${category === item ? "active" : ""}`}>
                 <span className="category-icon">{categoryIcon(item)}</span>
-                <span><strong>{item === "All" ? "All Products" : item}</strong><small>{countCategory(item)} items</small></span>
+                <span><strong>{item === "All" ? "All Products" : item}</strong><small>{countCategory(item, products)} items</small></span>
               </button>
             ))}
           </div>
@@ -1904,10 +1904,10 @@ function Stat({ label, value, trend }: { label: string; value: string; trend?: s
 }
 
 function categoryIcon(name: Category) {
-  return ({ All: "▦", Coffee: "☕", Matcha: "🍃", Soda: "🥤", Milky: "🥛", Fries: "🍟", Signature: "★", ADDS: "+" } as Record<Category, string>)[name];
+  return ({ All: "▦", Coffee: "☕", Matcha: "🍃", Soda: "🥤", Milky: "🥛", Fries: "🍟", Waffle: "🧇", Signature: "★", ADDS: "+" } as Record<Category, string>)[name];
 }
 
-function countCategory(name: Category) {
+function countCategory(name: Category, products: Product[]) {
   const matching = name === "All"
     ? products
     : products.filter((product) => product.category === name);
