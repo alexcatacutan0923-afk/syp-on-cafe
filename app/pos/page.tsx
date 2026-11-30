@@ -2046,16 +2046,21 @@ function buildStickerHtml(payload: {
         ].filter(Boolean);
     const drinkNameLength = item.name.trim().length;
     const drinkNameFontSize = drinkNameLength > 25 ? 10 : drinkNameLength > 20 ? 11 : drinkNameLength > 15 ? 13 : drinkNameLength > 12 ? 15 : 18;
-    return `<article class="sticker">
+    const sharedQuote = escapeReceiptText(stickerQuote.text);
+    const regularSticker = `<article class="sticker">
       <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(stickerQueueNo)}</span></header>
       <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="SYP social QR code"></section>
       <main><small>YOUR DRINK</small><h1 style="font-size:${drinkNameFontSize}pt">${escapeReceiptText(item.name)}</h1></main>
       <section class="details">${details.map((detail) => `<span>${escapeReceiptText(String(detail))}</span>`).join("")}</section>
       ${item.customization.notes || orderNote ? `<section class="notes">${escapeReceiptText([item.customization.notes, orderNote].filter(Boolean).join(" · "))}</section>` : ""}
-      <section class="sticker-quote">“${escapeReceiptText(stickerQuote.text)}”</section>
+      <section class="sticker-quote">“${sharedQuote}”</section>
       <footer><span>${escapeReceiptText(stickerReceiptNo)} · ${dateText}</span><b>${stickerSuffix}/${String(totalStickerCount).padStart(2, "0")}</b></footer>
-    </article>
-`;
+    </article>`;
+    const cameraSticker = `<article class="camera-sticker">
+      <img src="/camera-quote-sticker.jpg" alt="SYP ON CAFÉ camera frame sticker">
+      <div class="camera-sticker-quote">“${sharedQuote}”</div>
+    </article>`;
+    return regularSticker + cameraSticker;
   })).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
   <style>
@@ -2063,10 +2068,10 @@ function buildStickerHtml(payload: {
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;width:80mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
     .sticker{width:80mm;height:50mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
-    .sticker:last-child{page-break-after:auto;break-after:auto}
-    
-    
-    
+    .sticker:last-child{page-break-after:always;break-after:page}
+    .camera-sticker{position:relative;width:80mm;height:50mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .camera-sticker img{display:block;width:100%;height:100%;object-fit:fill}
+    .camera-sticker-quote{position:absolute;left:12%;top:51%;width:76%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:clamp(9px,2.9cqh,18px);font-weight:800;font-style:italic;line-height:1.15;overflow-wrap:anywhere;padding:1.2cqh 1.5cqw}
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
     header strong{font-size:12pt;font-weight:950;letter-spacing:.04em}
     header span{font-size:7pt;font-weight:900}
@@ -2079,7 +2084,7 @@ function buildStickerHtml(payload: {
     .details span{white-space:nowrap}
     .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}.sticker-quote{font-size:5.8pt;line-height:1.1;font-style:italic;text-align:center;margin-top:1mm;max-height:4mm;overflow:hidden}
     footer{display:flex;justify-content:space-between;gap:2mm;border-top:.25mm dashed #555;padding-top:1mm;margin-top:auto;font-size:6pt;font-weight:700}
-    @media screen{body{background:#eee;padding:8px}.sticker{background:#fff;margin:0 auto 8px;box-shadow:0 2px 10px #0002}}
+    @media screen{body{background:#eee;padding:8px}.sticker,.camera-sticker{background:#fff;margin:0 auto 8px;box-shadow:0 2px 10px #0002}}
   </style></head><body>${labels}<script>window.addEventListener("afterprint",()=>{if(window.opener)window.opener.postMessage({type:"SYP_STICKER_PRINT_FINISHED"},window.location.origin)},{once:true});window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`;
 }
 
