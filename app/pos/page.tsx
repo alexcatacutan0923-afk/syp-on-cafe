@@ -376,8 +376,6 @@ const money = (value: number) => `₱${Math.max(0, value).toLocaleString("en-PH"
 export default function PosPage() {
   const [category, setCategory] = useState<Category>("All");
   const [products, setProducts] = useState<Product[]>(fallbackProducts);
-  const [menuLoading, setMenuLoading] = useState(true);
-  const [menuLoadError, setMenuLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [payment, setPayment] = useState<Payment>("Cash");
@@ -436,8 +434,6 @@ export default function PosPage() {
     let active = true;
 
     async function loadLiveMenu() {
-      setMenuLoading(true);
-      setMenuLoadError("");
       const { data, error } = await supabase
         .from("products")
         .select("id,name,category,image,price16,price22,available,temperature,size_small_label,size_large_label")
@@ -447,9 +443,7 @@ export default function PosPage() {
       if (!active) return;
       if (error) {
         console.error("POS menu sync error:", error);
-        setMenuLoadError("Hindi ma-load ang live menu. Ipinapakita muna ang naka-save na menu.");
         setProducts(fallbackProducts);
-        setMenuLoading(false);
         return;
       }
 
@@ -483,7 +477,6 @@ export default function PosPage() {
       });
 
       setProducts(liveProducts);
-      setMenuLoading(false);
     }
 
     void loadLiveMenu();
