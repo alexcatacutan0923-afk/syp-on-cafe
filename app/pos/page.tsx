@@ -221,6 +221,81 @@ async function printReceiptDirectQz(receiptHtml: string, jobName: string) {
   await w.qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: markup }]);
 }
 
+
+async function printStickerDirectQz(stickerHtml: string, jobName: string) {
+  const w = window as any;
+  if (!w.qz) {
+    await new Promise<void>((resolve, reject) => {
+      const existing = document.getElementById("qz-tray-script") as HTMLScriptElement | null;
+      if (existing) {
+        if (w.qz) { resolve(); return; }
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Hindi ma-load ang QZ Tray library.")), { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.id = "qz-tray-script";
+      script.src = "https://cdn.jsdelivr.net/npm/qz-tray@2.2.5/qz-tray.js";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Hindi ma-load ang QZ Tray library."));
+      document.head.appendChild(script);
+    });
+  }
+  if (!w.qz) throw new Error("QZ Tray library is unavailable.");
+  w.qz.security.setCertificatePromise((resolve: (value: string) => void, reject: (reason: any) => void) => {
+    fetch("/api/qz/certificate", { cache: "no-store" }).then(async response => {
+      const value = await response.text();
+      if (response.ok) resolve(value); else reject(value);
+    }).catch(reject);
+  });
+  w.qz.security.setSignatureAlgorithm("SHA512");
+  w.qz.security.setSignaturePromise((toSign: string) => (resolve: (value: string) => void, reject: (reason: any) => void) => {
+    fetch("/api/qz/sign", {
+      method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request: toSign }),
+    }).then(async response => {
+      const value = await response.text();
+      if (response.ok) resolve(value); else reject(value);
+    }).catch(reject);
+  });
+  if (!w.qz.websocket.isActive()) await w.qz.websocket.connect();
+  const printers = await w.qz.printers.find();
+  const stickerPrinter = (Array.isArray(printers) ? printers : [printers])
+    .find((name: string) => String(name).trim() === "TP870 S");
+  if (!stickerPrinter) throw new Error("Hindi makita ang TP870 S (Grozziie) sa QZ Tray.");
+
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;left:-10000px;top:0;width:302px;height:1px;border:0;visibility:hidden";
+  document.body.appendChild(frame);
+  try {
+    const doc = frame.contentDocument;
+    if (!doc) throw new Error("Hindi ma-render ang sticker.");
+    doc.open();
+    doc.write(stickerHtml);
+    doc.close();
+    await new Promise<void>(resolve => {
+      if (doc.readyState === "complete") { resolve(); return; }
+      frame.onload = () => resolve();
+      frame.onerror = () => resolve();
+    });
+    await Promise.all(Array.from(doc.images).map(img => img.complete ? Promise.resolve() : new Promise<void>(resolve => {
+      img.onload = () => resolve();
+      img.onerror = () => resolve();
+      window.setTimeout(resolve, 5000);
+    })));
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  } finally {
+    frame.remove();
+  }
+  const config = w.qz.configs.create(stickerPrinter, {
+    units: "mm", size: { width: 80, height: 50 }, orientation: "landscape",
+    rotation: 0, margins: 0, scaleContent: false, jobName,
+  });
+  await w.qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: stickerHtml }]);
+}
+
 function openReceiptWindow(receiptHtml: string, existingWindow?: Window | null) {
   const printWindow =
     existingWindow && !existingWindow.closed
@@ -1239,29 +1314,21 @@ export default function PosPage() {
       // Printing happens only after the customer display has already updated.
       // Cancelling or disabling print does not shorten the 10-second screen.
       if (autoPrint) {
-        if (reservedPrintWindow) {
-          const finishStickerPrint = (event: MessageEvent) => {
-            if (event.source !== reservedPrintWindow || event.data?.type !== "SYP_STICKER_PRINT_FINISHED") return;
-            window.removeEventListener("message", finishStickerPrint);
-            void printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo).then(() => {
-              if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-              setNotice("Sticker + receipt sent directly to their printers.");
-            }).catch(error => {
-              const receiptPrinted = openReceiptWindow(receiptHtml, reservedPrintWindow);
-              setNotice(receiptPrinted
-                ? "Direct receipt printing unavailable; opened the browser print fallback. " + String(error?.message || error)
-                : "Sticker printed. Receipt failed; use Reprint Last Receipt. " + String(error?.message || error));
-            });
-          };
-          window.addEventListener("message", finishStickerPrint);
-          const stickerPrinted = openReceiptWindow(stickerHtml, reservedPrintWindow);
-          if (!stickerPrinted) {
-            window.removeEventListener("message", finishStickerPrint);
-            setNotice("Sale saved, but sticker popup failed. Use Reprint Last Sticker and Reprint Last Receipt.");
+        void (async () => {
+          try {
+            setNotice("Sending stickers directly to TP870 S...");
+            await printStickerDirectQz(stickerHtml, "SYP Sticker " + queueNo);
+            setNotice("Sticker sent. Sending receipt to Epson...");
+            await printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo);
+            if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
+            setNotice("Sticker + receipt sent directly. Refreshing POS...");
+            window.setTimeout(() => window.location.reload(), 1800);
+          } catch (error) {
+            console.error("POS direct print failed:", error);
+            if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
+            setNotice("Sale saved, pero may direct-print error: " + String((error as any)?.message || error) + ". Gamitin ang Reprint Last Sticker / Receipt.");
           }
-        } else {
-          setNotice("Sale saved, but the print window was blocked. Use Reprint Last Sticker, then Reprint Last Receipt.");
-        }
+        })();
       } else if (reservedPrintWindow && !reservedPrintWindow.closed) {
         reservedPrintWindow.close();
       }
