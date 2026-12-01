@@ -265,37 +265,51 @@ async function printStickerDirectQz(stickerHtml: string, jobName: string) {
     .find((name: string) => String(name).trim() === "TP870 S");
   if (!stickerPrinter) throw new Error("Hindi makita ang TP870 S (Grozziie) sa QZ Tray.");
 
-  const frame = document.createElement("iframe");
-  frame.setAttribute("aria-hidden", "true");
-  frame.style.cssText = "position:fixed;left:-10000px;top:0;width:302px;height:1px;border:0;visibility:hidden";
-  document.body.appendChild(frame);
-  try {
-    const doc = frame.contentDocument;
-    if (!doc) throw new Error("Hindi ma-render ang sticker.");
-    doc.open();
-    doc.write(stickerHtml);
-    doc.close();
-    await new Promise<void>(resolve => {
-      if (doc.readyState === "complete") { resolve(); return; }
-      frame.onload = () => resolve();
-      frame.onerror = () => resolve();
-    });
-    await Promise.all(Array.from(doc.images).map(img => img.complete ? Promise.resolve() : new Promise<void>(resolve => {
-      img.onload = () => resolve();
-      img.onerror = () => resolve();
-      window.setTimeout(resolve, 5000);
-    })));
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-  } finally {
-    frame.remove();
+  const parsed = new DOMParser().parseFromString(stickerHtml, "text/html");
+  const css = Array.from(parsed.querySelectorAll("style")).map(style => style.textContent || "").join("\n");
+  const stickerPages = Array.from(parsed.body.querySelectorAll(":scope > article.sticker, :scope > article.camera-sticker"));
+  if (!stickerPages.length) throw new Error("Walang nakitang sticker pages na ipi-print.");
+  for (let index = 0; index < stickerPages.length; index += 1) {
+    const page = stickerPages[index].cloneNode(true) as HTMLElement;
+    const image = page.querySelector("img");
+    if (image) image.setAttribute("src", new URL(image.getAttribute("src") || "", window.location.origin).href);
+    const pageHtml = '<!doctype html><html><head><meta charset="utf-8"><style>' + css +
+      '\n@page{size:80mm 50mm;margin:0}html,body{display:block!important;width:80mm!important;height:50mm!important;min-width:80mm!important;min-height:50mm!important;max-width:80mm!important;max-height:50mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}body{position:relative!important}.sticker,.camera-sticker{width:80mm!important;height:50mm!important;margin:0!important;box-shadow:none!important;page-break-after:auto!important;break-after:auto!important}.camera-sticker-quote{font-size:12px!important;line-height:1.15!important;padding:2px!important}\n</style></head><body>' +
+      page.outerHTML + '</body></html>';
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.cssText = "position:fixed;left:-10000px;top:0;width:302px;height:190px;border:0;visibility:hidden";
+    document.body.appendChild(frame);
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) throw new Error("Hindi ma-render ang sticker page " + (index + 1) + ".");
+      doc.open();
+      doc.write(pageHtml);
+      doc.close();
+      await new Promise<void>(resolve => {
+        if (doc.readyState === "complete") { resolve(); return; }
+        frame.onload = () => resolve();
+        frame.onerror = () => resolve();
+      });
+      await Promise.all(Array.from(doc.images).map(img => img.complete ? Promise.resolve() : new Promise<void>(resolve => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+        window.setTimeout(resolve, 8000);
+      })));
+      if (Array.from(doc.images).some(img => !img.complete || img.naturalWidth === 0)) {
+        throw new Error("Hindi ma-load ang camera sticker image. Subukan ulit ang print.");
+      }
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      const config = w.qz.configs.create(stickerPrinter, {
+        units: "mm", size: { width: 80, height: 50 }, orientation: "landscape",
+        rotation: 0, margins: 0, scaleContent: false, jobName: jobName + " " + (index + 1) + "/" + stickerPages.length,
+      });
+      await w.qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: pageHtml }]);
+    } finally {
+      frame.remove();
+    }
   }
-  const config = w.qz.configs.create(stickerPrinter, {
-    units: "mm", size: { width: 80, height: 50 }, orientation: "landscape",
-    rotation: 0, margins: 0, scaleContent: false, jobName,
-  });
-  await w.qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: stickerHtml }]);
 }
-
 function openReceiptWindow(receiptHtml: string, existingWindow?: Window | null) {
   const printWindow =
     existingWindow && !existingWindow.closed
@@ -2138,7 +2152,7 @@ function buildStickerHtml(payload: {
     .camera-sticker:last-child{page-break-after:auto;break-after:auto}
     .camera-sticker{position:relative;container-type:size;width:80mm;height:50mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
     .camera-sticker img{display:block;width:100%;height:100%;object-fit:fill}
-    .camera-sticker-quote{position:absolute;left:12%;top:51%;width:76%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:clamp(9px,2.9cqh,18px);font-weight:800;font-style:italic;line-height:1.15;overflow-wrap:anywhere;padding:1.2cqh 1.5cqw}
+    .camera-sticker-quote{position:absolute;left:12%;top:51%;width:76%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:800;font-style:italic;line-height:1.15;overflow-wrap:anywhere;padding:2px}
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
     header strong{font-size:12pt;font-weight:950;letter-spacing:.04em}
     header span{font-size:7pt;font-weight:900}
