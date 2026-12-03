@@ -989,15 +989,9 @@ export default function PosPage() {
     setSavingSale(true);
     setNotice("Saving sale to Supabase...");
 
-    const reservedPrintWindow = autoPrint
-      ? window.open("", "_blank", "width=420,height=780")
-      : null;
-    if (reservedPrintWindow) {
-      reservedPrintWindow.document.write(
-        "<!doctype html><title>Preparing receipt...</title><body style='font-family:Arial;padding:24px'>Saving sale and preparing receipt...</body>",
-      );
-      reservedPrintWindow.document.close();
-    }
+    // Direct QZ Tray printing does not need a browser popup or print preview.
+    // Keep this null placeholder so existing guarded cleanup remains harmless.
+    const reservedPrintWindow: Window | null = null;
 
     const completedAt = new Date();
     const receiptNo = createReceiptNumber(completedAt);
