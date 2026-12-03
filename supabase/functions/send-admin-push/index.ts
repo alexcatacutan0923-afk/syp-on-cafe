@@ -377,7 +377,7 @@ try {
         paymentMethod ? `Payment: ${paymentMethod}` : "",
         "",
         "Open Syp On Café Admin: https://syponcafe.shop/admin",
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
 
       try {
         const messengerResponse = await fetch(
