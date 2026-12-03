@@ -355,6 +355,59 @@ try {
       }
     }
 
+    // Optional Facebook Messenger admin alert. Telegram remains enabled and unchanged.
+    // The recipient must have messaged the Page within Meta's standard messaging window.
+    const messengerPageId = Deno.env.get("MESSENGER_PAGE_ID");
+    const messengerPageToken = Deno.env.get("MESSENGER_PAGE_ACCESS_TOKEN");
+    const messengerRecipientId = Deno.env.get("MESSENGER_RECIPIENT_PSID");
+
+    let messengerSent = false;
+    let messengerError: string | null = null;
+
+    if (messengerPageId && messengerPageToken && messengerRecipientId) {
+      const messengerText = [
+        title,
+        "",
+        body,
+        orderNumber ? `Receipt / Order: ${orderNumber}` : "",
+        queueNo ? `Queue: ${queueNo}` : "",
+        cashier ? `Cashier: ${cashier}` : "",
+        isDelivery && address ? `Address: ${address}` : "",
+        isDelivery && landmark ? `Landmark: ${landmark}` : "",
+        paymentMethod ? `Payment: ${paymentMethod}` : "",
+        "",
+        "Open Syp On Café Admin: https://syponcafe.shop/admin",
+      ].filter(Boolean).join("\\n");
+
+      try {
+        const messengerResponse = await fetch(
+          `https://graph.facebook.com/v27.0/${messengerPageId}/messages`,
+          {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${messengerPageToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              recipient: { id: messengerRecipientId },
+              messaging_type: "UPDATE",
+              message: { text: messengerText },
+            }),
+          },
+        );
+
+        if (messengerResponse.ok) {
+          messengerSent = true;
+        } else {
+          messengerError = await messengerResponse.text();
+          console.error("Messenger send failed:", messengerResponse.status, messengerError);
+        }
+      } catch (sendError) {
+        messengerError = sendError instanceof Error ? sendError.message : "Unknown Messenger error";
+        console.error("Messenger notification failed:", sendError);
+      }
+    }
+
     // Notification history
     const { error: logError } = await supabase
       .from("admin_notification_log")
@@ -386,7 +439,7 @@ try {
           landmark,
           payment_method: paymentMethod,
           total,
-          telegram_sent: telegramSent,
+          telegram_sent: telegramSent,\n          messenger_sent: messengerSent,
         },
         sent_count: sent,
         failed_count: failed,
