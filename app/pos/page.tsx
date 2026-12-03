@@ -989,9 +989,11 @@ export default function PosPage() {
     setSavingSale(true);
     setNotice("Saving sale to Supabase...");
 
-    // Direct QZ Tray printing does not need a browser popup or print preview.
-    // Keep this null placeholder so existing guarded cleanup remains harmless.
-    const reservedPrintWindow: Window | null = null;
+    // Reserve the sticker print window during the checkout click so the browser
+    // allows it to open after the sale has been saved.
+    const reservedPrintWindow: Window | null = autoPrint
+      ? window.open("", "_blank", "width=420,height=780")
+      : null;
 
     const completedAt = new Date();
     const receiptNo = createReceiptNumber(completedAt);
@@ -1319,22 +1321,51 @@ export default function PosPage() {
       publishCafeEvent("kitchen-order", kitchenOrder);
       publishCafeEvent("live-order", finishedSnapshot);
 
-      // Printing happens only after the customer display has already updated.
-      // Cancelling or disabling print does not shorten the 10-second screen.
+      // Keep sticker printing in its original browser print window so its
+      // existing 80×50 layout and printer settings are not changed. Only after
+      // that print dialog closes do we send the receipt directly to the Epson.
       if (autoPrint) {
         void (async () => {
           try {
-            setNotice("Sending stickers directly to TP870 S...");
-            await printStickerDirectQz(stickerHtml, "SYP Sticker " + queueNo);
-            setNotice("Sticker sent. Sending receipt to Epson...");
-            await printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo);
+            if (!reservedPrintWindow || reservedPrintWindow.closed) {
+              throw new Error("Hindi mabuksan ang sticker print window. I-check kung naka-block ang pop-up.");
+            }
+            reservedPrintWindow.document.open();
+            reservedPrintWindow.document.write(stickerHtml);
+            reservedPrintWindow.document.close();
+            setNotice("I-print ang sticker sa window. Automatic ang receipt pagkatapos isara ang sticker print preview.");
+
+            await new Promise<void>((resolve) => {
+              let finished = false;
+              const finish = () => {
+                if (finished) return;
+                finished = true;
+                window.removeEventListener("message", onStickerPrintFinished);
+                window.clearInterval(closeCheck);
+                resolve();
+              };
+              const onStickerPrintFinished = (event: MessageEvent) => {
+                if (
+                  event.source === reservedPrintWindow &&
+                  event.origin === window.location.origin &&
+                  event.data?.type === "SYP_STICKER_PRINT_FINISHED"
+                ) finish();
+              };
+              window.addEventListener("message", onStickerPrintFinished);
+              const closeCheck = window.setInterval(() => {
+                if (!reservedPrintWindow || reservedPrintWindow.closed) finish();
+              }, 300);
+            });
+
             if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-            setNotice("Sticker + receipt sent directly. Refreshing POS...");
+            setNotice("Sticker preview closed. Sending receipt to Epson...");
+            await printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo);
+            setNotice("Receipt sent to Epson. Refreshing POS...");
             window.setTimeout(() => window.location.reload(), 1800);
           } catch (error) {
-            console.error("POS direct print failed:", error);
+            console.error("POS print flow failed:", error);
             if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-            setNotice("Sale saved, pero may direct-print error: " + String((error as any)?.message || error) + ". Gamitin ang Reprint Last Sticker / Receipt.");
+            setNotice("Sale saved, pero may print error: " + String((error as any)?.message || error) + ". Gamitin ang Reprint Last Sticker / Receipt.");
           }
         })();
       } else if (reservedPrintWindow && !reservedPrintWindow.closed) {
