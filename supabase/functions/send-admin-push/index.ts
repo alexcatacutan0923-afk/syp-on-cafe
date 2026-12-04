@@ -355,57 +355,88 @@ try {
       }
     }
 
-    // Optional Facebook Messenger admin alert. Telegram remains enabled and unchanged.
-    // The recipient must have messaged the Page within Meta's standard messaging window.
+    // Build detailed Messenger order information only; Telegram remains unchanged.
+    const orderDateRaw = String(record.created_at || record.order_date || "");
+    const orderDate = orderDateRaw
+      ? new Date(orderDateRaw).toLocaleString("en-PH", {
+          timeZone: "Asia/Manila",
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : new Date().toLocaleString("en-PH", {
+          timeZone: "Asia/Manila",
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+
+    let messengerItemsText = "";
+    if (typeof record.id === "number") {
+      const { data: orderItems, error: orderItemsError } = await supabase
+        .from("order_items")
+        .select("product_name, size, quantity, line_total")
+        .eq("order_id", record.id);
+      if (orderItemsError) {
+        console.error("Messenger order items lookup failed:", orderItemsError);
+      } else if (orderItems?.length) {
+        messengerItemsText = orderItems.map((item) => {
+          const itemName = [item.product_name, item.size]
+            .filter(Boolean)
+            .join(" ");
+          const qty = Number(item.quantity || 1);
+          const lineTotal = Number(item.line_total || 0);
+          return `• ${qty}x ${itemName} — ₱${lineTotal.toLocaleString("en-PH")}`;
+        }).join("\n");
+      }
+    }
+
+    // Optional Facebook Messenger notification. Does not affect Firebase or Telegram.
     const messengerPageId = Deno.env.get("MESSENGER_PAGE_ID");
     const messengerPageToken = Deno.env.get("MESSENGER_PAGE_ACCESS_TOKEN");
-    const messengerRecipientId = Deno.env.get("MESSENGER_RECIPIENT_PSID");
-
+    const messengerRecipientPsid = Deno.env.get("MESSENGER_RECIPIENT_PSID");
     let messengerSent = false;
     let messengerError: string | null = null;
 
-    if (messengerPageId && messengerPageToken && messengerRecipientId) {
-      const messengerText = [
-        title,
-        "",
-        body,
-        orderNumber ? `Receipt / Order: ${orderNumber}` : "",
-        queueNo ? `Queue: ${queueNo}` : "",
-        cashier ? `Cashier: ${cashier}` : "",
-        isDelivery && address ? `Address: ${address}` : "",
-        isDelivery && landmark ? `Landmark: ${landmark}` : "",
-        paymentMethod ? `Payment: ${paymentMethod}` : "",
-        "",
-        "Open Syp On Café Admin: https://syponcafe.shop/admin",
-      ].filter(Boolean).join("\n");
-
+    if (messengerPageId && messengerPageToken && messengerRecipientPsid) {
       try {
         const messengerResponse = await fetch(
-          `https://graph.facebook.com/v27.0/${messengerPageId}/messages`,
+          `https://graph.facebook.com/v27.0/${messengerPageId}/messages?access_token=${encodeURIComponent(messengerPageToken)}`,
           {
             method: "POST",
-            headers: {
-              "Authorization": `Bearer ${messengerPageToken}`,
-              "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              recipient: { id: messengerRecipientId },
-              messaging_type: "UPDATE",
-              message: { text: messengerText },
+              recipient: { id: messengerRecipientPsid },
+              messaging_type: "RESPONSE",
+              message: {
+                text: [
+                  title,
+                  "",
+                  `🧾 Order: ${orderNumber || "New order"}`,
+                  `📅 Date: ${orderDate}`,
+                  `👤 Customer: ${customer}`,
+                  cashier ? `👨‍💼 Cashier: ${cashier}` : "",
+                  messengerItemsText ? `🛒 Items:\n${messengerItemsText}` : "",
+                  paymentMethod ? `💳 Payment: ${paymentMethod}` : "",
+                  `💰 Total: ₱${total.toLocaleString("en-PH")}`,
+                  "",
+                  "👉 Open Admin Dashboard",
+                  "https://syponcafe.shop/admin",
+                ].filter(Boolean).join("\n"),
+              },
             }),
           },
         );
-
         if (messengerResponse.ok) {
           messengerSent = true;
         } else {
           messengerError = await messengerResponse.text();
           console.error("Messenger send failed:", messengerResponse.status, messengerError);
         }
-      } catch (sendError) {
-        messengerError = sendError instanceof Error ? sendError.message : "Unknown Messenger error";
-        console.error("Messenger notification failed:", sendError);
+      } catch (error) {
+        messengerError = error instanceof Error ? error.message : "Unknown Messenger error";
+        console.error("Messenger notification error:", messengerError);
       }
+    } else {
+      messengerError = "Messenger secrets are incomplete.";
     }
 
     // Notification history
@@ -439,7 +470,9 @@ try {
           landmark,
           payment_method: paymentMethod,
           total,
-          telegram_sent: telegramSent,\n          messenger_sent: messengerSent,
+          telegram_sent: telegramSent,
+          messenger_sent: messengerSent,
+          messenger_error: messengerError,
         },
         sent_count: sent,
         failed_count: failed,
