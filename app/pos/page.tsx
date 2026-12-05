@@ -1124,43 +1124,45 @@ export default function PosPage() {
         throw new Error("Supabase did not return a saved POS order ID.");
       }
 
-      // Send POS sale notification through the shared function.
-      // Messenger, Telegram, and admin push failures never cancel a saved sale.
-      try {
-        const { error: notificationError } = await supabase.functions.invoke(
-          "send-admin-push",
-          {
-            body: {
-              record: {
-                id: Number(savedSale.order_id),
-                order_number: receiptNo,
-                pos_receipt_no: receiptNo,
-                queue_no: queueNo,
-                order_source: "pos",
-                order_type: orderType.toLowerCase(),
-                customer_name: memberName,
-                cashier: cashierName.trim() || "Alex",
-                payment_method: payment,
-                total,
-                address: orderType === "DELIVERY" ? deliveryAddress.trim() : "",
-                landmark: orderType === "DELIVERY" ? deliveryLandmark.trim() : "",
-                created_at: completedAt.toISOString(),
-                items: cart.map((item) => ({
-                  product_name: item.name,
-                  size: item.size,
-                  quantity: item.qty,
-                  line_total: Number(item.unitPrice) * Number(item.qty),
-                })),
+      // Notify in the background so Messenger/Telegram network latency does not
+      // delay opening the sticker print preview after the sale is saved.
+      void (async () => {
+        try {
+          const { error: notificationError } = await supabase.functions.invoke(
+            "send-admin-push",
+            {
+              body: {
+                record: {
+                  id: Number(savedSale.order_id),
+                  order_number: receiptNo,
+                  pos_receipt_no: receiptNo,
+                  queue_no: queueNo,
+                  order_source: "pos",
+                  order_type: orderType.toLowerCase(),
+                  customer_name: memberName,
+                  cashier: cashierName.trim() || "Alex",
+                  payment_method: payment,
+                  total,
+                  address: orderType === "DELIVERY" ? deliveryAddress.trim() : "",
+                  landmark: orderType === "DELIVERY" ? deliveryLandmark.trim() : "",
+                  created_at: completedAt.toISOString(),
+                  items: cart.map((item) => ({
+                    product_name: item.name,
+                    size: item.size,
+                    quantity: item.qty,
+                    line_total: Number(item.unitPrice) * Number(item.qty),
+                  })),
+                },
               },
             },
-          },
-        );
-        if (notificationError) {
+          );
+          if (notificationError) {
+            console.error("POS sale saved, but notification failed:", notificationError);
+          }
+        } catch (notificationError) {
           console.error("POS sale saved, but notification failed:", notificationError);
         }
-      } catch (notificationError) {
-        console.error("POS sale saved, but notification failed:", notificationError);
-      }
+      })();
 
 
       // Loyalty changes only after the sale itself is safely recorded.
