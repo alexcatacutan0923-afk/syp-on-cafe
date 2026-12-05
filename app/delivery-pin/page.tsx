@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import "./delivery-pin.css";
 
@@ -23,10 +23,80 @@ export default function DeliveryPinPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<SavedPin | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const mapElement = useRef<HTMLDivElement>(null);
+  const mapInstance = useRef<any>(null);
+  const markerInstance = useRef<any>(null);
 
   const mapUrl = useMemo(() => coords
     ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
     : "", [coords]);
+
+  useEffect(() => {
+    let disposed = false;
+    const initializeMap = () => {
+      if (disposed || !mapElement.current || mapInstance.current) return;
+      const L = (window as any).L;
+      if (!L) return;
+      const map = L.map(mapElement.current, { zoomControl: true }).setView([14.800, 120.537], 14);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors',
+      }).addTo(map);
+      map.on("click", (event: any) => {
+        setCoords({
+          lat: Number(event.latlng.lat.toFixed(7)),
+          lng: Number(event.latlng.lng.toFixed(7)),
+        });
+      });
+      mapInstance.current = map;
+      setMapReady(true);
+    };
+
+    const styleId = "syp-leaflet-css";
+    if (!document.getElementById(styleId)) {
+      const link = document.createElement("link");
+      link.id = styleId;
+      link.rel = "stylesheet";
+      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(link);
+    }
+    const existing = document.getElementById("syp-leaflet-js") as HTMLScriptElement | null;
+    if ((window as any).L) {
+      initializeMap();
+    } else if (existing) {
+      existing.addEventListener("load", initializeMap, { once: true });
+    } else {
+      const script = document.createElement("script");
+      script.id = "syp-leaflet-js";
+      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      script.async = true;
+      script.onload = initializeMap;
+      document.body.appendChild(script);
+    }
+    return () => {
+      disposed = true;
+      mapInstance.current?.remove();
+      mapInstance.current = null;
+      markerInstance.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mapReady || !coords || !mapInstance.current) return;
+    const L = (window as any).L;
+    const point = [coords.lat, coords.lng];
+    if (!markerInstance.current) {
+      markerInstance.current = L.marker(point, { draggable: true }).addTo(mapInstance.current);
+      markerInstance.current.on("dragend", (event: any) => {
+        const moved = event.target.getLatLng();
+        setCoords({ lat: Number(moved.lat.toFixed(7)), lng: Number(moved.lng.toFixed(7)) });
+      });
+    } else {
+      markerInstance.current.setLatLng(point);
+    }
+    mapInstance.current.setView(point, 17);
+  }, [coords, mapReady]);
 
   const getLocation = () => {
     setError("");
@@ -138,8 +208,9 @@ export default function DeliveryPinPage() {
           {coords && (
             <>
               <div className="dp-map">
-                <iframe title="Your selected delivery location" src={`https://maps.google.com/maps?q=${coords.lat},${coords.lng}&z=17&output=embed`} loading="lazy" />
+                <div ref={mapElement} id="syp-delivery-map" role="application" aria-label="Tap to choose delivery pin or drag the marker" />
               </div>
+              <p className="dp-map-help">{mapReady ? "Tap anywhere on the map to move your pin, or drag the marker to the exact gate or entrance." : "Loading map…"} </p>
               <div className="dp-coordinates"><span>PIN SAVED ON THIS DEVICE</span><b>{coords.lat.toFixed(6)}, {coords.lng.toFixed(6)}</b>{coords.accuracy ? <small>GPS accuracy: about {coords.accuracy} meters</small> : null}</div>
               <a className="dp-map-link" href={mapUrl} target="_blank" rel="noreferrer">Check pin in Google Maps ↗</a>
             </>
