@@ -1000,16 +1000,12 @@ export default function PosPage() {
     const queueNo = makeQueueNumber(completedAt);
 
     const deliveryName = customerQuery.trim() || selectedMember?.name?.trim() || "DELIVERY CUSTOMER";
-    const normalizedDeliveryMobile = deliveryMobile.replace(/\D/g, "").trim();
+    const enteredDeliveryMobile = deliveryMobile.replace(/\D/g, "").trim();
+    // Delivery mobile is optional; use the POS fallback when the customer has no number.
+    const normalizedDeliveryMobile = enteredDeliveryMobile || "09999999999";
     if (orderType === "DELIVERY") {
-      if (!deliveryName || deliveryName === "DELIVERY CUSTOMER") {
+      if (!customerQuery.trim() && !selectedMember?.name?.trim()) {
         setNotice("Delivery order needs the customer name.");
-        setSavingSale(false);
-        if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-        return;
-      }
-      if (!/^09\d{9}$/.test(normalizedDeliveryMobile)) {
-        setNotice("Enter a valid 11-digit delivery mobile number.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
         return;
@@ -1669,11 +1665,11 @@ export default function PosPage() {
                   <input value={customerQuery} onChange={(event) => { setCustomerQuery(event.target.value); setSelectedMember(null); }} placeholder="Customer name from Messenger / page" />
                 </label>
                 <label>
-                  <span>Mobile Number</span>
-                  <input value={deliveryMobile} onChange={(event) => setDeliveryMobile(event.target.value.replace(/[^0-9]/g, "").slice(0, 11))} inputMode="numeric" placeholder="09XXXXXXXXX" />
+                  <span>Mobile Number <small className="delivery-optional-label">OPTIONAL</small></span>
+                  <input value={deliveryMobile} onChange={(event) => setDeliveryMobile(event.target.value.replace(/[^0-9]/g, "").slice(0, 11))} inputMode="numeric" placeholder="Leave blank — default number will be used" />
                 </label>
                 <label className="delivery-wide">
-                  <span>Complete Delivery Address</span>
+                  <span>Complete Delivery Address <small className="delivery-required-label">REQUIRED</small></span>
                   <textarea value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} rows={2} placeholder="House no., street, barangay, municipality" />
                 </label>
                 <label>
