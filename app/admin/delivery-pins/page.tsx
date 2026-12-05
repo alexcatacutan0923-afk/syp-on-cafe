@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import ProtectedRoute from "../../components/ProtectedRoute";
 
 type DeliveryPin = {
   id: string;
@@ -44,6 +45,7 @@ export default function AdminDeliveryPinsPage() {
   useEffect(() => { void load(); }, [load]);
 
   return (
+    <ProtectedRoute>
     <main style={{ minHeight: "100vh", background: "#0c0c0b", color: "#f6f0e7", padding: "24px 16px", fontFamily: "Arial,sans-serif" }}>
       <div style={{ maxWidth: 900, margin: "0 auto" }}>
         <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 24 }}>
@@ -68,5 +70,6 @@ export default function AdminDeliveryPinsPage() {
         </section>
       </div>
     </main>
+    </ProtectedRoute>
   );
 }
