@@ -370,7 +370,17 @@ try {
         });
 
     let messengerItemsText = "";
-    if (typeof record.id === "number") {
+    const suppliedItems = Array.isArray(record.items) ? record.items : [];
+    if (suppliedItems.length) {
+      messengerItemsText = suppliedItems.map((item: any) => {
+        const itemName = [item.product_name || item.name, item.size]
+          .filter(Boolean)
+          .join(" ");
+        const qty = Number(item.quantity || 1);
+        const lineTotal = Number(item.line_total || 0);
+        return `• ${qty}x ${itemName} — ₱${lineTotal.toLocaleString("en-PH")}`;
+      }).join("\n");
+    } else if (typeof record.id === "number") {
       const { data: orderItems, error: orderItemsError } = await supabase
         .from("order_items")
         .select("product_name, size, quantity, line_total")
