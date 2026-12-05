@@ -377,7 +377,7 @@ try {
           .filter(Boolean)
           .join(" ");
         const qty = Number(item.quantity || 1);
-        const lineTotal = Number(item.line_total || 0);
+        const lineTotal = Number(item.line_total ?? (Number(item.price || 0) * qty));
         return `• ${qty}x ${itemName} — ₱${lineTotal.toLocaleString("en-PH")}`;
       }).join("\n");
     } else if (typeof record.id === "number") {
@@ -423,10 +423,14 @@ try {
                   `🧾 Order: ${orderNumber || "New order"}`,
                   `📅 Date: ${orderDate}`,
                   `👤 Customer: ${customer}`,
+                  !isPosSale && mobile ? `📱 Mobile: ${mobile}` : "",
+                  isDelivery && address ? `🏠 Address: ${address}` : "",
+                  isDelivery && landmark ? `📌 Landmark: ${landmark}` : "",
                   cashier ? `👨‍💼 Cashier: ${cashier}` : "",
                   messengerItemsText ? `🛒 Items:\n${messengerItemsText}` : "",
                   paymentMethod ? `💳 Payment: ${paymentMethod}` : "",
                   `💰 Total: ₱${total.toLocaleString("en-PH")}`,
+                  isDelivery && deliveryMapUrl ? `🗺️ Google Maps: ${deliveryMapUrl}` : "",
                   "",
                   "👉 Open Admin Dashboard",
                   "https://syponcafe.shop/admin",
