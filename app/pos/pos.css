@@ -925,3 +925,12 @@ body:has(.live-orders-overlay) {
 /* PDF handoff is shown on compact/mobile POS screens only. */
 .mobile-pdf-tool { display: none; }
 @media (max-width: 760px) { .mobile-pdf-tool { display: grid !important; } }
+
+
+/* Compact collapsible manual discount control */
+.manual-discount-disclosure { margin: 8px 0; border: 1px solid rgba(239,189,73,.22); border-radius: 10px; background: rgba(255,255,255,.025); }
+.manual-discount-disclosure > summary { min-height: 38px; padding: 0 11px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:#e8c36b; font-size:10px; font-weight:900; letter-spacing:.06em; cursor:pointer; list-style:none; }
+.manual-discount-disclosure > summary::-webkit-details-marker { display:none; }
+.manual-discount-disclosure > summary strong { color:#f4d78e; font-size:12px; }
+.manual-discount-disclosure[open] > summary { border-bottom:1px solid rgba(255,255,255,.08); }
+.manual-discount-disclosure .manual-discount-panel { margin:0; border:0; box-shadow:none; }
