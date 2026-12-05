@@ -512,7 +512,10 @@ export default function PosPage() {
   const [selectedAddons, setSelectedAddons] = useState<AddOn[]>([]);
   const [customNotes, setCustomNotes] = useState("");
   const [shiftStats, setShiftStats] = useState<ShiftStats>({ sales: 0, orders: 0, members: 0, freeDrinks: 0, loading: true, error: "" });
-  const [cashierName, setCashierName] = useState("Alex");
+  const DEFAULT_CASHIERS = ["Alex Catacutan", "Jojo Balboa", "Carl Barin"];
+  const [cashierName, setCashierName] = useState("Alex Catacutan");
+  const [cashierList, setCashierList] = useState<string[]>(DEFAULT_CASHIERS);
+  const [newCashierName, setNewCashierName] = useState("");
   const [cashierPickerOpen, setCashierPickerOpen] = useState(true);
   const [pendingOnlineOrders, setPendingOnlineOrders] = useState(0);
   const [onlineOrderAlert, setOnlineOrderAlert] = useState<string | null>(null);
@@ -656,15 +659,43 @@ export default function PosPage() {
   }
 
   useEffect(() => {
+    const savedCashiers = window.localStorage.getItem("sypCashierList");
+    let availableCashiers = DEFAULT_CASHIERS;
+    if (savedCashiers) {
+      try {
+        const parsed = JSON.parse(savedCashiers);
+        if (Array.isArray(parsed)) {
+          availableCashiers = Array.from(new Set([...DEFAULT_CASHIERS, ...parsed.filter((name): name is string => typeof name === "string").map((name) => name.trim()).filter(Boolean)]));
+          setCashierList(availableCashiers);
+        }
+      } catch { /* Keep the default cashier list if saved data is invalid. */ }
+    }
     const savedCashier = window.localStorage.getItem("sypCashierName");
-    if (savedCashier?.trim() && ["Jojo", "Alex", "Carl"].includes(savedCashier.trim())) setCashierName(savedCashier.trim());
+    if (savedCashier?.trim() && availableCashiers.includes(savedCashier.trim())) setCashierName(savedCashier.trim());
     setLastReceiptHtml(window.localStorage.getItem(LAST_POS_RECEIPT_KEY) || "");
     setLastStickerHtml(window.localStorage.getItem(LAST_POS_STICKER_KEY) || "");
   }, []);
 
   const updateCashierName = (value: string) => {
-    setCashierName(value);
-    window.localStorage.setItem("sypCashierName", value.trim() || "Alex");
+    const clean = value.trim();
+    if (!clean) return;
+    setCashierName(clean);
+    window.localStorage.setItem("sypCashierName", clean);
+  };
+
+  const addCashierName = () => {
+    const clean = newCashierName.trim().replace(/\\s+/g, " ");
+    if (!clean) return;
+    if (cashierList.some((name) => name.toLowerCase() === clean.toLowerCase())) {
+      updateCashierName(cashierList.find((name) => name.toLowerCase() === clean.toLowerCase()) || clean);
+      setNewCashierName("");
+      return;
+    }
+    const next = [...cashierList, clean];
+    setCashierList(next);
+    window.localStorage.setItem("sypCashierList", JSON.stringify(next));
+    updateCashierName(clean);
+    setNewCashierName("");
   };
 
   useEffect(() => {
@@ -1462,12 +1493,16 @@ export default function PosPage() {
             <div style={{ color: "#b7d6a6", fontSize: 12, fontWeight: 900, letterSpacing: ".18em", textAlign: "center" }}>SYP ON CAFÉ · POS</div>
             <h2 id="cashier-picker-title" style={{ margin: "10px 0 6px", textAlign: "center", fontSize: 27, fontWeight: 950 }}>WHO IS THE CASHIER?</h2>
             <p style={{ margin: "0 0 22px", textAlign: "center", color: "#b9c2bc", fontSize: 14 }}>Piliin muna kung sino ang naka-duty bago mag-start.</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
-              {["Jojo", "Alex", "Carl"].map((name) => (
-                <button key={name} type="button" onClick={() => updateCashierName(name)} aria-pressed={cashierName === name} style={{ minHeight: 76, borderRadius: 14, border: cashierName === name ? "2px solid #b7d6a6" : "1px solid #536057", background: cashierName === name ? "#314334" : "#222b25", color: "#fff", fontSize: 18, fontWeight: 900, cursor: "pointer" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
+              {cashierList.map((name) => (
+                <button key={name} type="button" onClick={() => updateCashierName(name)} aria-pressed={cashierName === name} style={{ minHeight: 64, borderRadius: 14, border: cashierName === name ? "2px solid #b7d6a6" : "1px solid #536057", background: cashierName === name ? "#314334" : "#222b25", color: "#fff", fontSize: 15, fontWeight: 900, cursor: "pointer" }}>
                   {cashierName === name ? "✓ " : ""}{name}
                 </button>
               ))}
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+              <input value={newCashierName} onChange={(event) => setNewCashierName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addCashierName(); }} placeholder="Add custom cashier full name" aria-label="New cashier full name" style={{ flex: 1, minWidth: 0, padding: "13px 14px", borderRadius: 12, border: "1px solid #536057", background: "#0e1510", color: "#fff", fontSize: 14 }} />
+              <button type="button" onClick={addCashierName} style={{ padding: "0 18px", borderRadius: 12, border: 0, background: "#e8bd5d", color: "#172018", fontWeight: 900 }}>+ ADD</button>
             </div>
             <button type="button" onClick={() => setCashierPickerOpen(false)} style={{ width: "100%", minHeight: 52, marginTop: 18, border: 0, borderRadius: 14, background: "#c8e0b7", color: "#172018", fontSize: 16, fontWeight: 950, cursor: "pointer" }}>CONTINUE TO POS</button>
           </section>
@@ -1525,9 +1560,7 @@ export default function PosPage() {
               onChange={(event) => updateCashierName(event.target.value)}
               aria-label="Select cashier"
             >
-              <option value="Jojo">Jojo</option>
-              <option value="Alex">Alex</option>
-              <option value="Carl">Carl</option>
+              {cashierList.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </div>
         </label>
