@@ -152,6 +152,15 @@ export default function DeliveryPinPage() {
       setError("Walang confirmation na natanggap. Pakisubukan ulit.");
       return;
     }
+    // Send a separate admin Messenger alert; never block the customer's pin confirmation.
+    void supabase.functions.invoke("send-delivery-pin-alert", {
+      body: { pin_id: row.id },
+    }).then(({ error: alertError }) => {
+      if (alertError) console.error("Delivery pin Messenger alert failed:", alertError);
+    }).catch((alertError) => {
+      console.error("Delivery pin Messenger alert failed:", alertError);
+    });
+
     setSaved(row as SavedPin);
   };
 
