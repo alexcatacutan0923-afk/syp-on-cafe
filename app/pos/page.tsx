@@ -1630,26 +1630,32 @@ export default function PosPage() {
           <div className="cart-summary">
             <input value={orderNote} onChange={(event) => setOrderNote(event.target.value)} placeholder="Add order note (optional)..." />
             <div><span>Subtotal</span><strong>{money(subtotal)}</strong></div>
-            <div className="manual-discount-panel">
-              <div className="manual-discount-heading"><span>MANUAL DISCOUNT</span><strong>- {money(discount)}</strong></div>
-              <div className="discount-quick-buttons">
-                {[5, 10, 20, 50].map((amount) => <button type="button" key={amount} onClick={() => applyManualDiscount(amount)}>₱{amount}</button>)}
-                {[5, 10, 15, 20].map((percent) => <button type="button" key={`${percent}%`} onClick={() => applyPercentDiscount(percent)}>{percent}%</button>)}
+            <details className="manual-discount-disclosure">
+              <summary>
+                <span>DISCOUNT {discount > 0 ? `· ACTIVE: -${money(discount)}` : "· TAP TO APPLY"}</span>
+                <strong>{discount > 0 ? "EDIT" : "＋"}</strong>
+              </summary>
+              <div className="manual-discount-panel">
+                <div className="manual-discount-heading"><span>MANUAL DISCOUNT</span><strong>- {money(discount)}</strong></div>
+                <div className="discount-quick-buttons">
+                  {[5, 10, 20, 50].map((amount) => <button type="button" key={amount} onClick={() => applyManualDiscount(amount)}>₱{amount}</button>)}
+                  {[5, 10, 15, 20].map((percent) => <button type="button" key={`${percent}%`} onClick={() => applyPercentDiscount(percent)}>{percent}%</button>)}
+                </div>
+                <div className="discount-custom-row">
+                  <input inputMode="decimal" value={customDiscount} onChange={(event) => setCustomDiscount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Custom ₱" />
+                  <button type="button" onClick={() => applyManualDiscount(Number(customDiscount || 0))}>Apply</button>
+                  <button type="button" onClick={() => { setDiscount(0); setDiscountReason("None"); setCustomDiscount(""); }}>Clear</button>
+                </div>
+                <select value={discountReason} onChange={(event) => setDiscountReason(event.target.value as DiscountReason)}>
+                  <option value="None">Select reason</option>
+                  <option value="Loyalty Reward">Loyalty Reward</option>
+                  <option value="Promo">Promo</option>
+                  <option value="Senior/PWD">Senior/PWD</option>
+                  <option value="Manager Adjustment">Manager Adjustment</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
-              <div className="discount-custom-row">
-                <input inputMode="decimal" value={customDiscount} onChange={(event) => setCustomDiscount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="Custom ₱" />
-                <button type="button" onClick={() => applyManualDiscount(Number(customDiscount || 0))}>Apply</button>
-                <button type="button" onClick={() => { setDiscount(0); setDiscountReason("None"); setCustomDiscount(""); }}>Clear</button>
-              </div>
-              <select value={discountReason} onChange={(event) => setDiscountReason(event.target.value as DiscountReason)}>
-                <option value="None">Select reason</option>
-                <option value="Loyalty Reward">Loyalty Reward</option>
-                <option value="Promo">Promo</option>
-                <option value="Senior/PWD">Senior/PWD</option>
-                <option value="Manager Adjustment">Manager Adjustment</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
+            </details>
             <div className="grand-total"><span>TOTAL</span><strong>{money(total)}</strong></div>
           </div>
         </section>
