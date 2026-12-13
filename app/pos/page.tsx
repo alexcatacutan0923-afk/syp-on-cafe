@@ -504,6 +504,10 @@ export default function PosPage() {
   useEffect(() => () => { if (selectedPdfUrlRef.current) URL.revokeObjectURL(selectedPdfUrlRef.current); }, []);
   const [lastAdded, setLastAdded] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [customDrinkOpen, setCustomDrinkOpen] = useState(false);
+  const [customDrinkName, setCustomDrinkName] = useState("");
+  const [customDrinkSize, setCustomDrinkSize] = useState("16oz");
+  const [customDrinkPrice, setCustomDrinkPrice] = useState("");
   const [temperature, setTemperature] = useState<"Iced" | "Hot">("Iced");
   const [sugar, setSugar] = useState<Customization["sugar"]>("100%");
   const [ice, setIce] = useState<Customization["ice"]>("Normal Ice");
@@ -945,6 +949,46 @@ export default function PosPage() {
     setFlavor("Cheese");
     setSelectedAddons([]);
     setCustomNotes("");
+  };
+
+  const addCustomDrinkToCart = () => {
+    const name = customDrinkName.trim();
+    const size = customDrinkSize.trim();
+    const price = Number(customDrinkPrice);
+    if (!name || !size || customDrinkPrice.trim() === "" || !Number.isFinite(price) || price < 0) {
+      setNotice("Ilagay ang drink name, size, at valid na presyo.");
+      window.setTimeout(() => setNotice(""), 2200);
+      return;
+    }
+    const product: Product = {
+      id: `custom-drink-${Date.now()}`,
+      name,
+      size,
+      price,
+      category: "Coffee",
+      image: "/products/iced-americano-official.webp",
+    };
+    const customization: Customization = {
+      temperature: "Iced",
+      sugar: "100%",
+      ice: "Normal Ice",
+      espressoShots: 0,
+      addons: [],
+      notes: "CUSTOM DRINK",
+    };
+    setCart((current) => [...current, {
+      ...product,
+      lineId: `${product.id}-line`,
+      qty: 1,
+      unitPrice: price,
+      customization,
+    }]);
+    setCustomDrinkName("");
+    setCustomDrinkSize("16oz");
+    setCustomDrinkPrice("");
+    setCustomDrinkOpen(false);
+    setNotice(`${name} ${size} added to cart`);
+    window.setTimeout(() => setNotice(""), 1500);
   };
 
   const closeCustomizer = () => setSelectedProduct(null);
@@ -1592,7 +1636,7 @@ export default function PosPage() {
         <section className="products-panel">
           <div className="panel-heading">
             <div><h2>{category === "All" ? "ALL PRODUCTS" : category.toUpperCase()}</h2><p>{groupedProducts.length} products</p></div>
-            <div className="view-toggle"><button className="active">▦ Grid</button><button>☷ List</button></div>
+            <div className="view-toggle"><button className="active">▦ Grid</button><button>☷ List</button><button type="button" onClick={() => setCustomDrinkOpen(true)} style={{ whiteSpace: "nowrap", fontWeight: 800 }}>＋ Customized Drink</button></div>
           </div>
           <div className="product-grid">
             {groupedProducts.map((variants) => {
@@ -1975,6 +2019,36 @@ export default function PosPage() {
           </button>
         </aside>
       </section>
+
+      {customDrinkOpen && (
+        <div className="customizer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCustomDrinkOpen(false); }}>
+          <section className="customizer-modal" role="dialog" aria-modal="true" aria-label="Add customized drink">
+            <header className="customizer-header">
+              <div className="customizer-product">
+                <div style={{ width: 54, height: 54, display: "grid", placeItems: "center", borderRadius: 12, background: "#171717", color: "#fff", fontSize: 26 }}>＋</div>
+                <div><span>MANUAL POS ITEM</span><h2>Customized Drink</h2><p>Para sa drinks na wala sa menu</p></div>
+              </div>
+              <button className="modal-close" onClick={() => setCustomDrinkOpen(false)} aria-label="Close">×</button>
+            </header>
+            <div className="customizer-body" style={{ display: "grid", gap: 14 }}>
+              <label style={{ display: "grid", gap: 6 }}>Drink name
+                <input autoFocus value={customDrinkName} onChange={(event) => setCustomDrinkName(event.target.value)} placeholder="Hal. Brown Sugar Latte" />
+              </label>
+              <label style={{ display: "grid", gap: 6 }}>Size
+                <input value={customDrinkSize} onChange={(event) => setCustomDrinkSize(event.target.value)} placeholder="Hal. 16oz, 22oz, Large" />
+              </label>
+              <label style={{ display: "grid", gap: 6 }}>Price (₱)
+                <input type="number" min="0" step="0.01" value={customDrinkPrice} onChange={(event) => setCustomDrinkPrice(event.target.value)} placeholder="Ilagay ang presyo" />
+              </label>
+              <p style={{ margin: 0, fontSize: 12, opacity: .7 }}>One-time POS item lang ito. Hindi nito idaragdag o babaguhin ang public menu.</p>
+            </div>
+            <footer className="customizer-footer">
+              <div><span>Item price</span><strong>{customDrinkPrice.trim() && Number.isFinite(Number(customDrinkPrice)) ? money(Number(customDrinkPrice)) : "₱0"}</strong></div>
+              <button type="button" onClick={addCustomDrinkToCart}><span>ADD TO CART</span></button>
+            </footer>
+          </section>
+        </div>
+      )}
 
       {selectedProduct && (
         <div className="customizer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCustomizer(); }}>
