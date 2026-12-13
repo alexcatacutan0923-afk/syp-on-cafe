@@ -132,7 +132,7 @@ const KITCHEN_ORDERS_KEY = "syp-kitchen-orders-v1";
 const DISPLAY_CHANNEL = "syp-cafe-live-v1";
 const LAST_POS_RECEIPT_KEY = "syp-last-pos-receipt-html-v1";
 const LAST_POS_STICKER_KEY = "syp-last-pos-sticker-html-v1";
-const STICKER_QR_DATA_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAAGkAQMAAABEgsN2AAAABlBMVEX///8QFRBj5oZ+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACGklEQVR4nO3bT86CMBCH4UlceAyOwtHkaByFI7hkYTIfbWfaUv3iytia97dA/vTZlWYcQIQQ8sFoyR6Or7rZuYdM4WcTuVSD7ihUP2rP83g/hkV1bCzpyiWcsz0Uqis1h+tr7cNMP+a8SFG3MGhBoX5MTZpA3Avr/DHg2KBQA6jTsp8LFBSqX+XD4ky3TYxP/Le1DQo1kirJlXnau6RSJe6VoFD9qCbxiuTaJK3zb4NCDaT8Dlilul0s9e2yxALngUJ1qHymP/WxPRE8Vyko1PfUkTmcXK3aft3HPv5SShMUamTVnFBNq3s51GadR6F6UGlqx0n+qo9dN0SqiY9C9aAOsIafOTdEJA/zeiXmXKWgUOMqyxyu+E0SqI+dEriFo0WaoFBfVddUXnupElZ8ER/rjT0rUEptg0INq1R9nU93iqrmQn3SslnaigiF+r6yssTmfFnipX7eqGnFX9qn7SjU15XaU5it7umF1dk3kymxoFCDq5RruiU2KRs5PzcvVQoK1YeaVe0FVVd1J9BjDyLvKFQ36pQpv2Aq1tN7pBrbuiIo1A8oLbFnN5o7gVuu0bemE4hCdaH2ds/aIFH5oRUot5dfjqNQo6k5jFhTRRPL83ThUXmtnuKgUJ0qrVd3TYeS+9j6z5xHobpRpT8ir179QKFGV2Vvyl8T+CYv9sv53VQUqgdVkj/i8r1Jfc6/+TeKQg2kCCEfyh9u0Wl+eJOiVgAAAABJRU5ErkJggg==";
+const STICKER_QR_DATA_URL = "data:image/png;base64,__QR_BASE64__";
 
 async function printReceiptDirectQz(receiptHtml: string, jobName: string) {
   const w = window as any;
