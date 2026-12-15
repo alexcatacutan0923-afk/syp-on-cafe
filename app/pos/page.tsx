@@ -492,6 +492,7 @@ export default function PosPage() {
   const [autoPrint, setAutoPrint] = useState(true);
   const [stickerWidth, setStickerWidth] = useState(70);
   const [stickerHeight, setStickerHeight] = useState(50);
+  const [stickerSizeLoaded, setStickerSizeLoaded] = useState(false);
   const [lastReceiptHtml, setLastReceiptHtml] = useState("");
   const [lastStickerHtml, setLastStickerHtml] = useState("");
   const [selectedPdfName, setSelectedPdfName] = useState("");
@@ -686,11 +687,12 @@ export default function PosPage() {
       if (Number.isFinite(savedStickerSize.width) && savedStickerSize.width >= 40 && savedStickerSize.width <= 100) setStickerWidth(savedStickerSize.width);
       if (Number.isFinite(savedStickerSize.height) && savedStickerSize.height >= 30 && savedStickerSize.height <= 80) setStickerHeight(savedStickerSize.height);
     } catch { /* Use the default 70 × 50 mm sticker size. */ }
+    setStickerSizeLoaded(true);
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem(POS_STICKER_SIZE_KEY, JSON.stringify({ width: stickerWidth, height: stickerHeight }));
-  }, [stickerWidth, stickerHeight]);
+    if (stickerSizeLoaded) window.localStorage.setItem(POS_STICKER_SIZE_KEY, JSON.stringify({ width: stickerWidth, height: stickerHeight }));
+  }, [stickerWidth, stickerHeight, stickerSizeLoaded]);
 
   const updateCashierName = (value: string) => {
     const clean = value.trim();
@@ -2011,7 +2013,7 @@ export default function PosPage() {
               if (!printed) setNotice("Sticker popup was blocked by the browser");
             }}
           >
-            ↻ REPRINT LAST STICKER · {stickerWidth} × {stickerHeight} MM
+            ↻ REPRINT LAST STICKER
           </button>
           <button
             className="reprint-button"
