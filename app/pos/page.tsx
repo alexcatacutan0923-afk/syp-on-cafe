@@ -132,6 +132,7 @@ const KITCHEN_ORDERS_KEY = "syp-kitchen-orders-v1";
 const DISPLAY_CHANNEL = "syp-cafe-live-v1";
 const LAST_POS_RECEIPT_KEY = "syp-last-pos-receipt-html-v1";
 const LAST_POS_STICKER_KEY = "syp-last-pos-sticker-html-v1";
+const POS_STICKER_SIZE_KEY = "syp-pos-sticker-size-v1";
 const STICKER_QR_DATA_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoCAIAAABkZftOAAAFiElEQVR4nO3dwW5jKRBA0fFo/v+X04teoxYjqi8k56yjZ8f2FYsS8Pn6+voH+Lv+rd8A/ETCg4DwICA8CAgPAsKDgPAgIDwICA8CwoOA8CAgPAgIDwLCg4DwICA8CAgPAsKDgPAgIDwICA8CwoOA8CAgPAgIDwLCg4DwICA8CAgPAsKDgPAg8N/0C3w+n+mXOGJ1T+Du+9+9b3D1/FPPmfbK+9w1fW+kFQ8CwoOA8CAgPAgIDwLCg4DwIDA+x1uZnpOsnJoj7c79Vn8/PQebniuemkO+/nvYZcWDgPAgIDwICA8CwoOA8CAgPAhkc7yV6Tnbqee8vo9u16n/99Tr7qrmhCtWPAgIDwLCg4DwICA8CAgPAsKDwHVzvNtMz69um4NV54L+NFY8CAgPAsKDgPAgIDwICA8CwoOAOd4fVOdeTp9XuXr+9NyP36x4EBAeBIQHAeFBQHgQEB4EhAeB6+Z4r8yFqnldtT9wd+73yn7FihUPAsKDgPAgIDwICA8CwoOA8CCQzfG+671wt/1f03PCU//vbZ/bNCseBIQHAeFBQHgQEB4EhAcB4UHg8133O51SnTNZ3Wu3y+/n/7HiQUB4EBAeBIQHAeFBQHgQEB4ExvfjTe/vmt4ndmo+Vu3fu21ed+oczup3dYoVDwLCg4DwICA8CAgPAsKDgPAgcN39eKe8sj/ttv17u/fgnTI9Z7vtHFQrHgSEBwHhQUB4EBAeBIQHAeFB4JlzNafnLdXcb+WVfWXT88/X992tWPEgIDwICA8CwoOA8CAgPAgIDwLXnat5SnUO5Km/r/aJvXIf4Mr0+ZynWPEgIDwICA8CwoOA8CAgPAgIDwLZfrzpeVH1/Nv2N06ft/ldfz/TrHgQEB4EhAcB4UFAeBAQHgSEB4FnztVc+a77x6bnZtP7DE+97q5qX98uKx4EhAcB4UFAeBAQHgSEBwHhQWB8jnfbeYmnnn/qdVdu2xf3yr4+czxgSXgQEB4EhAcB4UFAeBAQHgTG78db2Z3zTL/uyu7c6dTzq/1yu6r54e7nf9u5oFY8CAgPAsKDgPAgIDwICA8CwoPAM/fjrVTnOp6as63c9r3c9jmvmOMBS8KDgPAgIDwICA8CwoOA8CCQ7cfbdWo+U815dl/3tvvxbnvO7ud2GyseBIQHAeFBQHgQEB4EhAcB4UFgfI5X7Vub3v/2+nmVp0zPRV85X3SXFQ8CwoOA8CAgPAgIDwLCg4DwIDA+x7ttfnLb+ZmnTL/uK/OxV1jxICA8CAgPAsKDgPAgIDwICA8C7sf7w3Oqe+1e2Yf2yjmWt80brXgQEB4EhAcB4UFAeBAQHgSEB4FsjveKV+ZUK9X5pdPzzGnTXVjxICA8CAgPAsKDgPAgIDwICA8C2f14tzk1tzk177rtfrlT3+P03O+2/YorVjwICA8CwoOA8CAgPAgIDwLCg8D4HG/lp53nedvzq3v/7P/8zYoHAeFBQHgQEB4EhAcB4UFAeBDI5ngrt82Lqv1vt93XV+3fWzn1+VT79Kx4EBAeBIQHAeFBQHgQEB4EhAeB6+Z4t9md80zvZ1up7sHbdWouWp1TeooVDwLCg4DwICA8CAgPAsKDgPAgYI532PS9dqf+fvf93HbO56nn2I8HP4jwICA8CAgPAsKDgPAgIDwIXDfHu+3+tFf211Xvs5qDvTKvW7HiQUB4EBAeBIQHAeFBQHgQEB4Esjne9HzplFPzolNzpOpeuFPf1yvf+zQrHgSEBwHhQUB4EBAeBIQHAeFB4HPb/jf4Cax4EBAeBIQHAeFBQHgQEB4EhAcB4UFAeBAQHgSEBwHhQUB4EBAeBIQHAeFBQHgQEB4EhAcB4UFAeBAQHgSEBwHhQUB4EBAeBIQHAeFBQHgQEB4EhAeBX9GcQmLJx9/yAAAAAElFTkSuQmCC";
 
 async function printReceiptDirectQz(receiptHtml: string, jobName: string) {
@@ -222,7 +223,7 @@ async function printReceiptDirectQz(receiptHtml: string, jobName: string) {
 }
 
 
-async function printStickerDirectQz(stickerHtml: string, jobName: string) {
+async function printStickerDirectQz(stickerHtml: string, jobName: string, stickerWidth = 70, stickerHeight = 50) {
   const w = window as any;
   if (!w.qz) {
     await new Promise<void>((resolve, reject) => {
@@ -274,7 +275,7 @@ async function printStickerDirectQz(stickerHtml: string, jobName: string) {
     const image = page.querySelector("img");
     if (image) image.setAttribute("src", new URL(image.getAttribute("src") || "", window.location.origin).href);
     const pageHtml = '<!doctype html><html><head><meta charset="utf-8"><style>' + css +
-      '\n@page{size:80mm 50mm;margin:0}html,body{display:block!important;width:80mm!important;height:50mm!important;min-width:80mm!important;min-height:50mm!important;max-width:80mm!important;max-height:50mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}body{position:relative!important}.sticker,.camera-sticker{width:80mm!important;height:50mm!important;margin:0!important;box-shadow:none!important;page-break-after:auto!important;break-after:auto!important}.camera-sticker-quote{font-size:12px!important;line-height:1.15!important;padding:2px!important}\n</style></head><body>' +
+      '\n@page{size:' + stickerWidth + 'mm ' + stickerHeight + 'mm;margin:0}html,body{display:block!important;width:' + stickerWidth + 'mm!important;height:' + stickerHeight + 'mm!important;min-width:' + stickerWidth + 'mm!important;min-height:' + stickerHeight + 'mm!important;max-width:' + stickerWidth + 'mm!important;max-height:' + stickerHeight + 'mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}body{position:relative!important}.sticker,.camera-sticker{width:' + stickerWidth + 'mm!important;height:' + stickerHeight + 'mm!important;margin:0!important;box-shadow:none!important;page-break-after:auto!important;break-after:auto!important}.camera-sticker-quote{font-size:12px!important;line-height:1.15!important;padding:2px!important}\n</style></head><body>' +
       page.outerHTML + '</body></html>';
     const frame = document.createElement("iframe");
     frame.setAttribute("aria-hidden", "true");
@@ -301,7 +302,7 @@ async function printStickerDirectQz(stickerHtml: string, jobName: string) {
       }
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       const config = w.qz.configs.create(stickerPrinter, {
-        units: "mm", size: { width: 80, height: 50 }, orientation: "landscape",
+        units: "mm", size: { width: stickerWidth, height: stickerHeight }, orientation: "landscape",
         rotation: 0, margins: 0, scaleContent: false, jobName: jobName + " " + (index + 1) + "/" + stickerPages.length,
       });
       await w.qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: pageHtml }]);
@@ -489,6 +490,8 @@ export default function PosPage() {
   const [addStamp, setAddStamp] = useState(true);
   const [redeemFreeDrink, setRedeemFreeDrink] = useState(false);
   const [autoPrint, setAutoPrint] = useState(true);
+  const [stickerWidth, setStickerWidth] = useState(70);
+  const [stickerHeight, setStickerHeight] = useState(50);
   const [lastReceiptHtml, setLastReceiptHtml] = useState("");
   const [lastStickerHtml, setLastStickerHtml] = useState("");
   const [selectedPdfName, setSelectedPdfName] = useState("");
@@ -678,7 +681,16 @@ export default function PosPage() {
     if (savedCashier?.trim() && availableCashiers.includes(savedCashier.trim())) setCashierName(savedCashier.trim());
     setLastReceiptHtml(window.localStorage.getItem(LAST_POS_RECEIPT_KEY) || "");
     setLastStickerHtml(window.localStorage.getItem(LAST_POS_STICKER_KEY) || "");
+    try {
+      const savedStickerSize = JSON.parse(window.localStorage.getItem(POS_STICKER_SIZE_KEY) || "{}");
+      if (Number.isFinite(savedStickerSize.width) && savedStickerSize.width >= 40 && savedStickerSize.width <= 100) setStickerWidth(savedStickerSize.width);
+      if (Number.isFinite(savedStickerSize.height) && savedStickerSize.height >= 30 && savedStickerSize.height <= 80) setStickerHeight(savedStickerSize.height);
+    } catch { /* Use the default 70 × 50 mm sticker size. */ }
   }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(POS_STICKER_SIZE_KEY, JSON.stringify({ width: stickerWidth, height: stickerHeight }));
+  }, [stickerWidth, stickerHeight]);
 
   const updateCashierName = (value: string) => {
     const clean = value.trim();
@@ -1341,6 +1353,8 @@ export default function PosPage() {
         customerName: memberForReceipt?.name || customerQuery.trim() || "OUR KA-SYP",
         orderNote,
         quote,
+        stickerWidth,
+        stickerHeight,
       });
       setLastStickerHtml(stickerHtml);
       window.localStorage.setItem(LAST_POS_STICKER_KEY, stickerHtml);
@@ -1933,6 +1947,15 @@ export default function PosPage() {
             {selectedMember && selectedMember.stamps >= 10 && !eligibleRewardLine && <small className="reward-discount-note">Add an eligible 16oz Coffee, Matcha, Milky, or Signature drink to redeem.</small>}
             {redeemFreeDrink && <small className="reward-discount-note">Free 16oz drink discount: {money(loyaltyRewardDiscount)}</small>}
             <label><input type="checkbox" checked={autoPrint} onChange={(event) => setAutoPrint(event.target.checked)} /> Auto-print standard sticker + receipt</label>
+            <div className="receipt-style-field">
+              <span>Sticker size (mm)</span>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <label style={{ display: "flex", gap: 4, alignItems: "center" }}>W <input aria-label="Sticker width in millimeters" type="number" min="40" max="100" step="1" value={stickerWidth} onChange={(event) => setStickerWidth(Math.min(100, Math.max(40, Number(event.target.value) || 40)))} style={{ width: 68 }} /> mm</label>
+                <label style={{ display: "flex", gap: 4, alignItems: "center" }}>H <input aria-label="Sticker height in millimeters" type="number" min="30" max="80" step="1" value={stickerHeight} onChange={(event) => setStickerHeight(Math.min(80, Math.max(30, Number(event.target.value) || 30)))} style={{ width: 68 }} /> mm</label>
+                <button type="button" onClick={() => { setStickerWidth(70); setStickerHeight(50); }}>70 × 50</button>
+              </div>
+              <small>Saved automatically on this device. Applies to new stickers and print layout.</small>
+            </div>
             <label className="receipt-style-field">
               <span>Receipt style</span>
               <select value={receiptStyle} onChange={(event) => setReceiptStyle(event.target.value as ReceiptStyle)}>
@@ -1988,7 +2011,7 @@ export default function PosPage() {
               if (!printed) setNotice("Sticker popup was blocked by the browser");
             }}
           >
-            ↻ REPRINT LAST STICKER · 80 × 50 MM
+            ↻ REPRINT LAST STICKER · {stickerWidth} × {stickerHeight} MM
           </button>
           <button
             className="reprint-button"
@@ -2261,6 +2284,8 @@ function escapeReceiptText(value: string) {
 }
 
 function buildStickerHtml(payload: {
+  stickerWidth: number;
+  stickerHeight: number;
   receiptNo: string;
   queueNo: string;
   completedAt: Date;
@@ -2269,7 +2294,7 @@ function buildStickerHtml(payload: {
   orderNote: string;
   quote: { id: number; text: string; category: string };
 }) {
-  const { receiptNo, queueNo, completedAt, cart, customerName, orderNote, quote } = payload;
+  const { receiptNo, queueNo, completedAt, cart, customerName, orderNote, quote, stickerWidth, stickerHeight } = payload;
   const dateText = completedAt.toLocaleString("en-PH", {
     timeZone: "Asia/Manila",
     month: "short",
@@ -2316,12 +2341,12 @@ function buildStickerHtml(payload: {
   })).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
   <style>
-    @page{size:80mm 50mm;margin:0}
+    @page{size:${stickerWidth}mm ${stickerHeight}mm;margin:0}
     *{box-sizing:border-box}
-    html,body{margin:0;padding:0;width:80mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
-    .sticker{width:80mm;height:50mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
+    html,body{margin:0;padding:0;width:${stickerWidth}mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+    .sticker{width:${stickerWidth}mm;height:${stickerHeight}mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
     .camera-sticker:last-child{page-break-after:auto;break-after:auto}
-    .camera-sticker{position:relative;container-type:size;width:80mm;height:50mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .camera-sticker{position:relative;container-type:size;width:${stickerWidth}mm;height:${stickerHeight}mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
     .camera-sticker img{display:block;width:100%;height:100%;object-fit:fill}
     .camera-sticker-quote{position:absolute;left:12%;top:51%;width:76%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:800;font-style:italic;line-height:1.15;overflow-wrap:anywhere;padding:2px}
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
