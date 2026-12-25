@@ -490,8 +490,8 @@ export default function PosPage() {
   const [addStamp, setAddStamp] = useState(true);
   const [redeemFreeDrink, setRedeemFreeDrink] = useState(false);
   const [autoPrint, setAutoPrint] = useState(true);
-  const [stickerWidth, setStickerWidth] = useState(70);
-  const [stickerHeight, setStickerHeight] = useState(50);
+  const [stickerWidth, setStickerWidth] = useState(50);
+  const [stickerHeight, setStickerHeight] = useState(40);
   const [stickerSizeLoaded, setStickerSizeLoaded] = useState(false);
   const [lastReceiptHtml, setLastReceiptHtml] = useState("");
   const [lastStickerHtml, setLastStickerHtml] = useState("");
@@ -684,9 +684,9 @@ export default function PosPage() {
     setLastStickerHtml(window.localStorage.getItem(LAST_POS_STICKER_KEY) || "");
     try {
       const savedStickerSize = JSON.parse(window.localStorage.getItem(POS_STICKER_SIZE_KEY) || "{}");
-      if (Number.isFinite(savedStickerSize.width) && savedStickerSize.width >= 40 && savedStickerSize.width <= 100) setStickerWidth(savedStickerSize.width);
-      if (Number.isFinite(savedStickerSize.height) && savedStickerSize.height >= 30 && savedStickerSize.height <= 80) setStickerHeight(savedStickerSize.height);
-    } catch { /* Use the default 70 × 50 mm sticker size. */ }
+      if (!(savedStickerSize.width === 70 && savedStickerSize.height === 50) && Number.isFinite(savedStickerSize.width) && savedStickerSize.width >= 40 && savedStickerSize.width <= 100) setStickerWidth(savedStickerSize.width);
+      if (!(savedStickerSize.width === 70 && savedStickerSize.height === 50) && Number.isFinite(savedStickerSize.height) && savedStickerSize.height >= 30 && savedStickerSize.height <= 80) setStickerHeight(savedStickerSize.height);
+    } catch { /* Use the default 50 × 40 mm sticker size. */ }
     setStickerSizeLoaded(true);
   }, []);
 
@@ -1954,7 +1954,7 @@ export default function PosPage() {
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <label style={{ display: "flex", gap: 4, alignItems: "center" }}>W <input aria-label="Sticker width in millimeters" type="number" min="40" max="100" step="1" value={stickerWidth} onChange={(event) => setStickerWidth(Math.min(100, Math.max(40, Number(event.target.value) || 40)))} style={{ width: 68 }} /> mm</label>
                 <label style={{ display: "flex", gap: 4, alignItems: "center" }}>H <input aria-label="Sticker height in millimeters" type="number" min="30" max="80" step="1" value={stickerHeight} onChange={(event) => setStickerHeight(Math.min(80, Math.max(30, Number(event.target.value) || 30)))} style={{ width: 68 }} /> mm</label>
-                <button type="button" onClick={() => { setStickerWidth(70); setStickerHeight(50); }}>70 × 50</button>
+                <button type="button" onClick={() => { setStickerWidth(50); setStickerHeight(40); }}>50 × 40</button>
               </div>
               <small>Saved automatically on this device. Applies to new stickers and print layout.</small>
             </div>
@@ -2329,32 +2329,28 @@ function buildStickerHtml(payload: {
     const regularSticker = `<article class="sticker">
       <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(stickerQueueNo)}</span></header>
       <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="SYP social QR code"></section>
-      <main><small>YOUR DRINK</small><h1 style="font-size:${drinkNameFontSize}pt">${escapeReceiptText(item.name)}</h1></main>
+      <main><small>YOUR DRINK</small><h1 style="font-size:${Math.min(drinkNameFontSize, 13)}pt">${escapeReceiptText(item.name)}</h1></main>
       <section class="details">${details.map((detail) => `<span>${escapeReceiptText(String(detail))}</span>`).join("")}</section>
       ${item.customization.notes || orderNote ? `<section class="notes">${escapeReceiptText([item.customization.notes, orderNote].filter(Boolean).join(" · "))}</section>` : ""}
       <section class="sticker-quote">“${sharedQuote}”</section>
       <footer><span>${escapeReceiptText(stickerReceiptNo)} · ${dateText}</span><b>${stickerSuffix}/${String(totalStickerCount).padStart(2, "0")}</b></footer>
     </article>`;
-    const cameraSticker = `<article class="camera-sticker">
-      <img src="/camera-quote-sticker.jpg" alt="SYP ON CAFÉ camera frame sticker">
-      <div class="camera-sticker-quote">“${sharedQuote}”</div>
-    </article>`;
-    return regularSticker + cameraSticker;
+    return regularSticker;
   })).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
   <style>
     @page{size:${stickerWidth}mm ${stickerHeight}mm;margin:0}
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;width:${stickerWidth}mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
-    .sticker{width:${stickerWidth}mm;height:${stickerHeight}mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
-    .camera-sticker:last-child{page-break-after:auto;break-after:auto}
+    .sticker{width:${stickerWidth}mm;height:${stickerHeight}mm;overflow:hidden;padding:1.5mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
+    .sticker:last-of-type{page-break-after:auto;break-after:auto}
     .camera-sticker{position:relative;container-type:size;width:${stickerWidth}mm;height:${stickerHeight}mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
     .camera-sticker img{display:block;width:100%;height:100%;object-fit:fill}
     .camera-sticker-quote{position:absolute;left:12%;top:51%;width:76%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:800;font-style:italic;line-height:1.15;overflow-wrap:anywhere;padding:2px}
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
     header strong{font-size:12pt;font-weight:950;letter-spacing:.04em}
     header span{font-size:7pt;font-weight:900}
-    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding-top:1.1mm;min-height:16mm}.customer{display:flex;align-items:baseline;gap:2mm;min-width:0;flex:1}.sticker-qr{width:15mm;height:15mm;object-fit:contain;image-rendering:pixelated;flex:none}
+    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding-top:1.1mm;min-height:12mm}.customer{display:flex;align-items:baseline;gap:2mm;min-width:0;flex:1}.sticker-qr{width:12mm;height:12mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:6.5pt;font-weight:900;letter-spacing:.08em}
     .customer b{font-size:10pt;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .sticker main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:.5mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1.1}.sticker h1{display:block;flex:none;line-height:.9;max-height:7mm}
