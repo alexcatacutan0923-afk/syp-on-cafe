@@ -1370,8 +1370,6 @@ export default function PosPage() {
         customerName: memberForReceipt?.name || customerQuery.trim() || "OUR KA-SYP",
         orderNote,
         quote,
-        stickerWidth,
-        stickerHeight,
       });
       setLastStickerHtml(stickerHtml);
       window.localStorage.setItem(LAST_POS_STICKER_KEY, stickerHtml);
