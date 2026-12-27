@@ -2357,11 +2357,7 @@ function buildStickerHtml(payload: {
       <section class="sticker-quote">“${sharedQuote}”</section>
       <footer><span>${escapeReceiptText(stickerReceiptNo)} · ${dateText}</span><b>${stickerSuffix}/${String(totalStickerCount).padStart(2, "0")}</b></footer>
     </article>`;
-    const cameraSticker = `<article class="camera-sticker">
-      <img src="/camera-quote-sticker.jpg" alt="SYP ON CAFÉ camera frame sticker">
-      <div class="camera-sticker-quote">“${sharedQuote}”</div>
-    </article>`;
-    return regularSticker + cameraSticker;
+    return regularSticker;
   })).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
   <style>
