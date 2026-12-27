@@ -270,7 +270,8 @@ async function printStickerDirectQz(stickerHtml: string, jobName: string, sticke
 
   const parsed = new DOMParser().parseFromString(stickerHtml, "text/html");
   const css = Array.from(parsed.querySelectorAll("style")).map(style => style.textContent || "").join("\n");
-  const stickerPages = Array.from(parsed.body.querySelectorAll(":scope > article.sticker, :scope > article.camera-sticker"));
+  // Checkout/reprint sends only the regular drink sticker pages.
+  const stickerPages = Array.from(parsed.body.querySelectorAll(":scope > article.sticker"));
   if (!stickerPages.length) throw new Error("Walang nakitang sticker pages na ipi-print.");
   for (let index = 0; index < stickerPages.length; index += 1) {
     const page = stickerPages[index].cloneNode(true) as HTMLElement;
@@ -2380,7 +2381,7 @@ function buildStickerHtml(payload: {
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.3mm solid #111;padding-bottom:.7mm}
     header strong{font-size:10pt;font-weight:950;letter-spacing:.03em}
     header span{font-size:6pt;font-weight:900}
-    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.4mm;min-height:17mm;max-height:17mm;flex:0 0 17mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4mm;min-width:0;flex:1}.sticker-qr{width:17mm;height:17mm;object-fit:contain;image-rendering:pixelated;flex:none}
+    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.4mm;min-height:17.5mm;max-height:17.5mm;flex:0 0 17.5mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4mm;min-width:0;flex:1}.sticker-qr{width:17.5mm;height:17.5mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:4.5pt;font-weight:900;letter-spacing:.04em;line-height:1}
     .customer b{font-size:6pt;font-weight:900;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .sticker main{flex:0 0 9mm;height:9mm;min-height:9mm;display:flex;flex-direction:column;justify-content:center;padding:.2mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1}.sticker h1{display:block;flex:none;line-height:1;max-height:7mm}
