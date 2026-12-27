@@ -2369,6 +2369,14 @@ function buildStickerHtml(payload: {
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;width:${stickerWidth}mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
     .sticker{width:${stickerWidth}mm;height:${stickerHeight}mm;overflow:hidden;padding:1.5mm 2mm 1.2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
+    .sticker:last-of-type{page-break-after:auto;break-after:auto}
+    @media print{
+      @page{size:${stickerWidth}mm ${stickerHeight}mm;margin:0}
+      html,body{width:${stickerWidth}mm!important;margin:0!important;padding:0!important}
+      body{display:block!important;background:#fff!important}
+      .sticker{width:${stickerWidth}mm!important;height:${stickerHeight}mm!important;margin:0!important;box-shadow:none!important;transform:none!important;page-break-after:always;break-after:page}
+      .sticker:last-of-type{page-break-after:auto;break-after:auto}
+    }
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.3mm solid #111;padding-bottom:.7mm}
     header strong{font-size:10pt;font-weight:950;letter-spacing:.03em}
     header span{font-size:6pt;font-weight:900}
