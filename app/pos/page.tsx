@@ -2305,38 +2305,14 @@ function buildStickerHtml(payload: {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const totalStickerCount = cart.reduce((sum, item) => sum + Math.max(1, item.qty), 0);
-  let stickerSequence = 0;
-  const labels = cart.flatMap((item) => Array.from({ length: Math.max(1, item.qty) }, () => {
-    stickerSequence += 1;
-    const stickerSuffix = String(stickerSequence).padStart(2, "0");
-    const stickerQueueNo = `${queueNo}-${stickerSuffix}`;
-    const stickerReceiptNo = `${receiptNo}-${stickerSuffix}`;
-    const stickerQuote = chooseReceiptQuote(completedAt);
-    const details = item.category === "Fries"
-      ? [item.size, item.customization.flavor, ...item.customization.addons.map((addon) => addon.name)].filter(Boolean)
-      : [
-          item.size,
-          item.customization.temperature,
-          `${item.customization.sugar} sugar`,
-          item.customization.ice,
-          item.customization.espressoShots > 2 ? `${item.customization.espressoShots} shots` : "",
-          ...item.customization.addons.map((addon) => addon.name),
-        ].filter(Boolean);
-    const drinkNameLength = item.name.trim().length;
-    const drinkNameFontSize = drinkNameLength > 25 ? 10 : drinkNameLength > 20 ? 11 : drinkNameLength > 15 ? 13 : drinkNameLength > 12 ? 15 : 18;
-    const sharedQuote = escapeReceiptText(stickerQuote.text);
-    const regularSticker = `<article class="sticker">
-      <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(stickerQueueNo)}</span></header>
-      <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="Scan to connect WiFi"></section>
-      <main><small>YOUR DRINK</small><h1 style="font-size:${Math.min(drinkNameFontSize, 13)}pt">${escapeReceiptText(item.name)}</h1></main>
-      <section class="details">${details.map((detail) => `<span>${escapeReceiptText(String(detail))}</span>`).join("")}</section>
-      ${item.customization.notes || orderNote ? `<section class="notes">${escapeReceiptText([item.customization.notes, orderNote].filter(Boolean).join(" · "))}</section>` : ""}
-      <section class="sticker-quote">“${sharedQuote}”</section>
-      <footer><span>${escapeReceiptText(stickerReceiptNo)} · ${dateText}</span><b>${stickerSuffix}/${String(totalStickerCount).padStart(2, "0")}</b></footer>
-    </article>`;
-    return regularSticker;
-  })).join("");
+  // One physical sticker per completed sale, regardless of item quantity.
+  const itemLines = cart.map(item => `<div style="font-weight:900;font-size:9pt;line-height:1.15;overflow-wrap:anywhere">${item.qty}x ${escapeReceiptText(item.name)} · ${escapeReceiptText(item.size)}</div>`).join("");
+  const labels = `<article class="sticker">
+    <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(queueNo)}</span></header>
+    <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="Scan to connect WiFi"></section>
+    <main><small>YOUR ORDER</small><div style="overflow:hidden">${itemLines}</div></main>
+    <footer><span>${escapeReceiptText(receiptNo)} · ${dateText}</span></footer>
+  </article>`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
   <style>
     @page{size:${stickerWidth}mm ${stickerHeight}mm;margin:0}
