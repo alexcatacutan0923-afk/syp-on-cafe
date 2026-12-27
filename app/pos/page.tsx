@@ -2311,6 +2311,8 @@ function buildStickerHtml(payload: {
     <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(queueNo)}</span></header>
     <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="Scan to connect WiFi"></section>
     <main><small>YOUR ORDER</small><div style="overflow:hidden">${itemLines}</div></main>
+    ${orderNote ? `<section class="notes">${escapeReceiptText(orderNote)}</section>` : ""}
+    <section class="sticker-quote">“${escapeReceiptText(quote.text)}”</section>
     <footer><span>${escapeReceiptText(receiptNo)} · ${dateText}</span></footer>
   </article>`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
