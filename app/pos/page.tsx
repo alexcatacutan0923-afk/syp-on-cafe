@@ -320,7 +320,7 @@ function buildPermanentCupStickerHtml() {
     *{box-sizing:border-box}
     html,body{margin:0;padding:0;width:50mm;height:40mm;overflow:hidden;background:#fff}
     .camera-sticker{width:50mm;height:40mm;margin:0;padding:0;overflow:hidden}
-    .camera-sticker img{display:block;width:100%;height:100%;object-fit:fill}
+    .camera-sticker img{position:absolute;left:50%;top:50%;display:block;width:25mm;height:50mm;max-width:none;object-fit:contain;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
   </style></head><body>
   <article class="camera-sticker"><img src="${PERMANENT_CUP_STICKER_DATA_URL}" alt="SYP ON CAFE permanent cup design"></article>
   </body></html>`;
@@ -1093,11 +1093,8 @@ export default function PosPage() {
     setSavingSale(true);
     setNotice("Saving sale to Supabase...");
 
-    // Reserve the sticker print window during the checkout click so the browser
-    // allows it to open after the sale has been saved.
-    const reservedPrintWindow: Window | null = autoPrint
-      ? window.open("", "_blank", "width=420,height=780")
-      : null;
+    // Checkout printing is handled directly by QZ Tray; no browser popup is needed.
+    const reservedPrintWindow: Window | null = null;
 
     const completedAt = new Date();
     const receiptNo = createReceiptNumber(completedAt);
