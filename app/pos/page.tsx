@@ -1460,52 +1460,39 @@ export default function PosPage() {
       publishCafeEvent("kitchen-order", kitchenOrder);
       publishCafeEvent("live-order", finishedSnapshot);
 
-      // Keep sticker printing in its original browser print window so its
-      // existing 80×50 layout and printer settings are not changed. Only after
-      // that print dialog closes do we send the receipt directly to the Epson.
+      // One checkout click sends all three jobs sequentially through QZ Tray:
+      // order sticker and permanent cup branding to TP870 S, then receipt to Epson.
       if (autoPrint) {
         void (async () => {
+          const printErrors: string[] = [];
+          if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
           try {
-            if (!reservedPrintWindow || reservedPrintWindow.closed) {
-              throw new Error("Hindi mabuksan ang sticker print window. I-check kung naka-block ang pop-up.");
-            }
-            reservedPrintWindow.document.open();
-            reservedPrintWindow.document.write(stickerHtml);
-            reservedPrintWindow.document.close();
-            setNotice("I-print ang sticker sa window. Automatic ang receipt pagkatapos isara ang sticker print preview.");
-
-            await new Promise<void>((resolve) => {
-              let finished = false;
-              const finish = () => {
-                if (finished) return;
-                finished = true;
-                window.removeEventListener("message", onStickerPrintFinished);
-                window.clearInterval(closeCheck);
-                resolve();
-              };
-              const onStickerPrintFinished = (event: MessageEvent) => {
-                if (
-                  event.source === reservedPrintWindow &&
-                  event.origin === window.location.origin &&
-                  event.data?.type === "SYP_STICKER_PRINT_FINISHED"
-                ) finish();
-              };
-              window.addEventListener("message", onStickerPrintFinished);
-              const closeCheck = window.setInterval(() => {
-                if (!reservedPrintWindow || reservedPrintWindow.closed) finish();
-              }, 300);
-            });
-
-            if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-            setNotice("Sticker preview closed. Sending receipt to Epson...");
-            await printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo);
-            setNotice("Receipt sent to Epson. Refreshing POS...");
-            window.setTimeout(() => window.location.reload(), 1800);
+            setNotice("Printing order sticker to TP870 S...");
+            await printStickerDirectQz(stickerHtml, "SYP Order Sticker " + receiptNo, stickerWidth, stickerHeight);
           } catch (error) {
-            console.error("POS print flow failed:", error);
-            if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-            setNotice("Sale saved, pero may print error: " + String((error as any)?.message || error) + ". Gamitin ang Reprint Last Sticker / Receipt.");
+            console.error("Order sticker print failed:", error);
+            printErrors.push("Order sticker: " + String((error as any)?.message || error));
           }
+          try {
+            setNotice("Printing permanent SYP cup sticker...");
+            await printStickerDirectQz(buildPermanentCupStickerHtml(), "SYP Permanent Cup Sticker " + receiptNo, 50, 40);
+          } catch (error) {
+            console.error("Permanent cup sticker print failed:", error);
+            printErrors.push("Permanent cup sticker: " + String((error as any)?.message || error));
+          }
+          try {
+            setNotice("Printing receipt to EPSON TM-T88IV...");
+            await printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo);
+          } catch (error) {
+            console.error("Receipt print failed:", error);
+            printErrors.push("Receipt: " + String((error as any)?.message || error));
+          }
+          if (printErrors.length) {
+            setNotice("Sale saved. May print issue: " + printErrors.join(" | ") + ". Use Reprint Last Sticker / Receipt.");
+          } else {
+            setNotice("Checkout complete: order sticker + permanent cup sticker + Epson receipt printed.");
+          }
+          window.setTimeout(() => window.location.reload(), printErrors.length ? 3500 : 1800);
         })();
       } else if (reservedPrintWindow && !reservedPrintWindow.closed) {
         reservedPrintWindow.close();
@@ -2357,7 +2344,7 @@ function buildStickerHtml(payload: {
     .customer-row{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding-top:1.1mm;min-height:12mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.5mm;min-width:0;flex:1}.sticker-qr{width:12mm;height:12mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:6.5pt;font-weight:900;letter-spacing:.08em;white-space:nowrap;line-height:1.1}
     .customer b{display:block;width:100%;max-width:100%;font-size:9pt;font-weight:900;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sticker main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:.5mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1.1}.sticker h1{display:block;flex:none;line-height:.9;max-height:7mm}
+    .sticker main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:.5mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1.1;margin-bottom:.5mm}.sticker main>div{flex:1 1 auto;min-height:0;overflow:hidden;font-size:7pt;line-height:1.05}.sticker h1{display:block;flex:none;line-height:.9;max-height:7mm}
     .sticker h1{font-size:18pt;line-height:.9;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:.5mm 0 0;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
     .details{display:flex;flex-wrap:wrap;gap:1mm 2mm;border-top:0;padding-top:.4mm;font-size:8pt;font-weight:900}
     .details span{white-space:nowrap}
