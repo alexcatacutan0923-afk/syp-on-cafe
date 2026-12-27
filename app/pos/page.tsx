@@ -270,8 +270,9 @@ async function printStickerDirectQz(stickerHtml: string, jobName: string, sticke
 
   const parsed = new DOMParser().parseFromString(stickerHtml, "text/html");
   const css = Array.from(parsed.querySelectorAll("style")).map(style => style.textContent || "").join("\n");
-  // Checkout/reprint sends only the regular drink sticker pages.
-  const stickerPages = Array.from(parsed.body.querySelectorAll(":scope > article.sticker"));
+  // Keep both supported templates for the separate manual print action.
+  // Checkout auto-print uses buildStickerHtml and contains only regular drink stickers.
+  const stickerPages = Array.from(parsed.body.querySelectorAll(":scope > article.sticker, :scope > article.camera-sticker"));
   if (!stickerPages.length) throw new Error("Walang nakitang sticker pages na ipi-print.");
   for (let index = 0; index < stickerPages.length; index += 1) {
     const page = stickerPages[index].cloneNode(true) as HTMLElement;
