@@ -1370,6 +1370,8 @@ export default function PosPage() {
         customerName: memberForReceipt?.name || customerQuery.trim() || "OUR KA-SYP",
         orderNote,
         quote,
+        stickerWidth,
+        stickerHeight,
       });
       setLastStickerHtml(stickerHtml);
       window.localStorage.setItem(LAST_POS_STICKER_KEY, stickerHtml);
@@ -2317,8 +2319,10 @@ function buildStickerHtml(payload: {
   customerName: string;
   orderNote: string;
   quote: { id: number; text: string; category: string };
+  stickerWidth: number;
+  stickerHeight: number;
 }) {
-  const { receiptNo, queueNo, completedAt, cart, customerName, orderNote, quote } = payload;
+  const { receiptNo, queueNo, completedAt, cart, customerName, orderNote, quote, stickerWidth, stickerHeight } = payload;
   const dateText = completedAt.toLocaleString("en-PH", {
     timeZone: "Asia/Manila",
     month: "short",
@@ -2361,27 +2365,23 @@ function buildStickerHtml(payload: {
   })).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Sticker ${escapeReceiptText(queueNo)}</title>
   <style>
-    @page{size:80mm 50mm;margin:0}
+    @page{size:${stickerWidth}mm ${stickerHeight}mm;margin:0}
     *{box-sizing:border-box}
-    html,body{margin:0;padding:0;width:80mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
-    .sticker{width:80mm;height:50mm;overflow:hidden;padding:2.4mm 3mm 2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
-    .camera-sticker:last-child{page-break-after:auto;break-after:auto}
-    .camera-sticker{position:relative;container-type:size;width:80mm;height:50mm;overflow:hidden;padding:0;margin:0;page-break-after:always;break-after:page;background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-    .camera-sticker img{display:block;width:100%;height:100%;object-fit:fill}
-    .camera-sticker-quote{position:absolute;left:12%;top:51%;width:76%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;text-align:center;color:#000;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:800;font-style:italic;line-height:1.15;overflow-wrap:anywhere;padding:2px}
-    header{display:flex;align-items:center;justify-content:space-between;border-bottom:.35mm solid #111;padding-bottom:1.2mm}
-    header strong{font-size:12pt;font-weight:950;letter-spacing:.04em}
-    header span{font-size:7pt;font-weight:900}
-    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:2mm;padding-top:1.1mm;min-height:16mm}.customer{display:flex;align-items:baseline;gap:2mm;min-width:0;flex:1}.sticker-qr{width:15mm;height:15mm;object-fit:contain;image-rendering:pixelated;flex:none}
-    .customer small,.sticker main small{font-size:6.5pt;font-weight:900;letter-spacing:.08em}
-    .customer b{font-size:10pt;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sticker main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:.5mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1.1}.sticker h1{display:block;flex:none;line-height:.9;max-height:7mm}
-    .sticker h1{font-size:18pt;line-height:.9;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:.5mm 0 0;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
-    .details{display:flex;flex-wrap:wrap;gap:1mm 2mm;border-top:0;padding-top:.4mm;font-size:8pt;font-weight:900}
+    html,body{margin:0;padding:0;width:${stickerWidth}mm;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+    .sticker{width:${stickerWidth}mm;height:${stickerHeight}mm;overflow:hidden;padding:1.5mm 2mm 1.2mm;display:flex;flex-direction:column;border:0;page-break-after:always;break-after:page}
+    header{display:flex;align-items:center;justify-content:space-between;border-bottom:.3mm solid #111;padding-bottom:.7mm}
+    header strong{font-size:10pt;font-weight:950;letter-spacing:.03em}
+    header span{font-size:6pt;font-weight:900}
+    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.6mm;min-height:19mm}.customer{display:flex;align-items:baseline;gap:1.5mm;min-width:0;flex:1}.sticker-qr{width:18mm;height:18mm;object-fit:contain;image-rendering:pixelated;flex:none}
+    .customer small,.sticker main small{font-size:5.5pt;font-weight:900;letter-spacing:.06em}
+    .customer b{font-size:8pt;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sticker main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:.3mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1.05}.sticker h1{display:block;flex:none;line-height:.9;max-height:6mm}
+    .sticker h1{font-size:15pt;line-height:.9;font-weight:950;letter-spacing:-.04em;text-transform:uppercase;margin:.3mm 0 0;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+    .details{display:flex;flex-wrap:wrap;gap:.7mm 1.5mm;border-top:0;padding-top:.3mm;font-size:7pt;font-weight:900}
     .details span{white-space:nowrap}
-    .notes{font-size:7pt;font-weight:800;margin-top:1mm;overflow:hidden;max-height:5mm}.sticker-quote{font-size:5.8pt;line-height:1.1;font-style:italic;text-align:center;margin-top:1mm;max-height:4mm;overflow:hidden}
-    footer{display:flex;justify-content:space-between;gap:2mm;border-top:.25mm dashed #555;padding-top:1mm;margin-top:auto;font-size:6pt;font-weight:700}
-    @media screen{body{background:#eee;padding:8px}.sticker,.camera-sticker{background:#fff;margin:0 auto 8px;box-shadow:0 2px 10px #0002}}
+    .notes{font-size:6pt;font-weight:800;margin-top:.5mm;overflow:hidden;max-height:4mm}.sticker-quote{font-size:5.2pt;line-height:1.05;font-style:italic;text-align:center;margin-top:.5mm;max-height:3mm;overflow:hidden}
+    footer{display:flex;justify-content:space-between;gap:1mm;border-top:.2mm dashed #555;padding-top:.6mm;margin-top:auto;font-size:5pt;font-weight:700}
+    @media screen{body{background:#eee;padding:8px}.sticker{background:#fff;margin:0 auto 8px;box-shadow:0 2px 10px #0002}}
   </style></head><body>${labels}<script>window.addEventListener("afterprint",()=>{if(window.opener)window.opener.postMessage({type:"SYP_STICKER_PRINT_FINISHED"},window.location.origin)},{once:true});window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`;
 }
 
