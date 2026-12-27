@@ -1,7 +1,7 @@
 "use client";
 import {useState,useEffect} from "react";
 export default function CupStickers(){
- const [src,S]=useState(""); const [w,W]=useState(70),[h,H]=useState(50),[rot,R]=useState(90),[qty,Q]=useState(20),[mode,M]=useState("bw"),[fit,F]=useState("contain"),[contrast,C]=useState(100);
+ const [src,S]=useState(""); const [w,W]=useState(50),[h,H]=useState(40),[rot,R]=useState(90),[qty,Q]=useState(20),[mode,M]=useState("bw"),[fit,F]=useState("contain"),[contrast,C]=useState(100);
  useEffect(()=>{try{const saved=localStorage.getItem("cup-sticker-image");if(saved)S(saved)}catch{}},[]);
  function upload(file?:File){if(!file)return;const reader=new FileReader();reader.onload=()=>{const s=String(reader.result);S(s);try{localStorage.setItem("cup-sticker-image",s)}catch{alert("Hindi na-save sa browser. Paliitin ang image.")}};reader.readAsDataURL(file)}
  const n=Math.max(1,Math.min(100,Math.floor(qty)||1));
