@@ -2417,7 +2417,7 @@ function buildStickerHtml(payload: {
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.3mm solid #111;padding-bottom:.7mm}
     header strong{font-size:10pt;font-weight:950;letter-spacing:.03em}
     header span{font-size:6pt;font-weight:900}
-    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.4mm;min-height:17.5mm;max-height:17.5mm;flex:0 0 17.5mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4mm;min-width:0;flex:1}.sticker-qr{width:23mm;height:23mm;object-fit:contain;image-rendering:pixelated;flex:none}
+    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.4mm;min-height:23.5mm;max-height:23.5mm;flex:0 0 23.5mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4mm;min-width:0;flex:1}.sticker-qr{width:23mm;height:23mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:4.5pt;font-weight:900;letter-spacing:.04em;line-height:1}
     .customer b{font-size:6pt;font-weight:900;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .sticker main{flex:0 0 9mm;height:9mm;min-height:9mm;display:flex;flex-direction:column;justify-content:center;padding:.2mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1}
