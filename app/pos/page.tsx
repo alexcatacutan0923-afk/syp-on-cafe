@@ -356,7 +356,7 @@ function buildUploadedCupStickerHtml(imageDataUrl: string, width = 50, height = 
   <\/script></body></html>`;
 }
 
-function buildCombinedCupStickerHtml(firstStickerHtml: string, secondImageDataUrl: string) {
+function buildCombinedCupStickerHtml(firstStickerHtml: string, secondImageDataUrl: string, firstWidth: number, firstHeight: number) {
   const parsed = new DOMParser().parseFromString(firstStickerHtml, "text/html");
   const css = Array.from(parsed.querySelectorAll("style")).map((style) => style.textContent || "").join("\n");
   const firstStickerPages = Array.from(parsed.body.querySelectorAll(":scope > article.sticker"));
@@ -364,11 +364,11 @@ function buildCombinedCupStickerHtml(firstStickerHtml: string, secondImageDataUr
   const firstPagesHtml = firstStickerPages.map((page) => page.outerHTML).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Combined Cup Stickers</title>
     <style>${css}
-      @page landscape { size: 70mm 50mm; margin: 0; }
+      @page landscape { size: ${firstWidth}mm ${firstHeight}mm; margin: 0; }
       @page portrait { size: 50mm 70mm; margin: 0; }
       html, body { margin: 0 !important; padding: 0 !important; width: auto !important; min-width: 0 !important; background: #fff !important; }
       body { display: block !important; }
-      article.sticker { page: landscape; width: 70mm !important; height: 50mm !important; margin: 0 !important; break-after: page !important; page-break-after: always !important; box-shadow: none !important; }
+      article.sticker { page: landscape; width: ${firstWidth}mm !important; height: ${firstHeight}mm !important; margin: 0 !important; break-after: page !important; page-break-after: always !important; box-shadow: none !important; }
       article.camera-sticker { page: portrait; width: 50mm !important; height: 70mm !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; break-after: auto !important; page-break-after: auto !important; }
       article.camera-sticker img { display: block !important; width: 100% !important; height: 100% !important; object-fit: contain !important; }
       @media screen { body { padding: 8px !important; background: #eee !important; } article.sticker, article.camera-sticker { margin: 0 auto 8px !important; background: #fff !important; box-shadow: 0 2px 10px #0002 !important; } }
@@ -1543,7 +1543,7 @@ export default function PosPage() {
             }
 
             const combinedStickerHtml = secondPrintImage
-              ? buildCombinedCupStickerHtml(stickerHtml, secondPrintImage)
+              ? buildCombinedCupStickerHtml(stickerHtml, secondPrintImage, stickerWidth, stickerHeight)
               : stickerHtml;
             reservedPrintWindow.document.open();
             reservedPrintWindow.document.write(combinedStickerHtml);
