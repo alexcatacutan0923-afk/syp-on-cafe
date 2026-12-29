@@ -516,8 +516,8 @@ export default function PosPage() {
   const [addStamp, setAddStamp] = useState(true);
   const [redeemFreeDrink, setRedeemFreeDrink] = useState(false);
   const [autoPrint, setAutoPrint] = useState(true);
-  const [stickerWidth, setStickerWidth] = useState(50);
-  const [stickerHeight, setStickerHeight] = useState(70);
+  const [stickerWidth, setStickerWidth] = useState(70);
+  const [stickerHeight, setStickerHeight] = useState(50);
   const [stickerSizeLoaded, setStickerSizeLoaded] = useState(false);
   const [lastReceiptHtml, setLastReceiptHtml] = useState("");
   const [lastStickerHtml, setLastStickerHtml] = useState("");
@@ -713,10 +713,10 @@ export default function PosPage() {
     setLastStickerHtml(window.localStorage.getItem(LAST_POS_STICKER_KEY) || "");
     try {
       const savedStickerSize = JSON.parse(window.localStorage.getItem(POS_STICKER_SIZE_KEY) || "{}");
-      const isLegacyDefault = (savedStickerSize.width === 50 && savedStickerSize.height === 40) || (savedStickerSize.width === 70 && savedStickerSize.height === 50);
+      const isLegacyDefault = (savedStickerSize.width === 50 && savedStickerSize.height === 40) || (savedStickerSize.width === 50 && savedStickerSize.height === 70);
       if (!isLegacyDefault && Number.isFinite(savedStickerSize.width) && savedStickerSize.width >= 40 && savedStickerSize.width <= 100) setStickerWidth(savedStickerSize.width);
       if (!isLegacyDefault && Number.isFinite(savedStickerSize.height) && savedStickerSize.height >= 30 && savedStickerSize.height <= 80) setStickerHeight(savedStickerSize.height);
-    } catch { /* Use the default 50 × 70 mm portrait sticker size. */ }
+    } catch { /* Use the default 70 × 50 mm landscape sticker size. */ }
     setStickerSizeLoaded(true);
   }, []);
 
