@@ -337,7 +337,12 @@ function buildUploadedCupStickerHtml(imageDataUrl: string, width = 50, height = 
   </style></head><body><article class="camera-sticker"><img src="${imageDataUrl}" alt="Uploaded SYP cup sticker design"></article>
   <script>
     const image = document.querySelector('.camera-sticker img');
-    const startPrint = () => setTimeout(() => window.print(), 250);
+    let printStarted = false;
+    const startPrint = () => {
+      if (printStarted) return;
+      printStarted = true;
+      setTimeout(() => window.print(), 250);
+    };
     window.addEventListener('afterprint', () => {
       if (window.opener) window.opener.postMessage({type:'SYP_SECOND_STICKER_PRINT_FINISHED'}, window.location.origin);
     }, {once:true});
@@ -2019,7 +2024,7 @@ export default function PosPage() {
             )}
             {selectedMember && selectedMember.stamps >= 10 && !eligibleRewardLine && <small className="reward-discount-note">Add an eligible 16oz Coffee, Matcha, Milky, or Signature drink to redeem.</small>}
             {redeemFreeDrink && <small className="reward-discount-note">Free 16oz drink discount: {money(loyaltyRewardDiscount)}</small>}
-            <label><input type="checkbox" checked={autoPrint} onChange={(event) => setAutoPrint(event.target.checked)} /> Auto-print standard sticker + receipt</label>
+            <label><input type="checkbox" checked={autoPrint} onChange={(event) => setAutoPrint(event.target.checked)} /> Auto-print 1st + 2nd sticker previews, then receipt</label>
             <div className="receipt-style-field">
               <span>Sticker size (mm)</span>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
