@@ -356,6 +356,46 @@ function buildUploadedCupStickerHtml(imageDataUrl: string, width = 50, height = 
   <\/script></body></html>`;
 }
 
+function buildCombinedCupStickerHtml(firstStickerHtml: string, secondImageDataUrl: string) {
+  const parsed = new DOMParser().parseFromString(firstStickerHtml, "text/html");
+  const css = Array.from(parsed.querySelectorAll("style")).map((style) => style.textContent || "").join("\n");
+  const firstStickerPages = Array.from(parsed.body.querySelectorAll(":scope > article.sticker"));
+  if (!firstStickerPages.length) throw new Error("Walang unang sticker na maisasama sa print preview.");
+  const firstPagesHtml = firstStickerPages.map((page) => page.outerHTML).join("");
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SYP Combined Cup Stickers</title>
+    <style>${css}
+      @page landscape { size: 70mm 50mm; margin: 0; }
+      @page portrait { size: 50mm 70mm; margin: 0; }
+      html, body { margin: 0 !important; padding: 0 !important; width: auto !important; min-width: 0 !important; background: #fff !important; }
+      body { display: block !important; }
+      article.sticker { page: landscape; width: 70mm !important; height: 50mm !important; margin: 0 !important; break-after: page !important; page-break-after: always !important; box-shadow: none !important; }
+      article.camera-sticker { page: portrait; width: 50mm !important; height: 70mm !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; break-after: auto !important; page-break-after: auto !important; }
+      article.camera-sticker img { display: block !important; width: 100% !important; height: 100% !important; object-fit: contain !important; }
+      @media screen { body { padding: 8px !important; background: #eee !important; } article.sticker, article.camera-sticker { margin: 0 auto 8px !important; background: #fff !important; box-shadow: 0 2px 10px #0002 !important; } }
+      @media print { html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; } article.sticker, article.camera-sticker { margin: 0 !important; box-shadow: none !important; } }
+    </style></head><body>${firstPagesHtml}
+    <article class="camera-sticker"><img src="${secondImageDataUrl}" alt="Uploaded SYP cup sticker design"></article>
+    <script>
+      const image = document.querySelector('.camera-sticker img');
+      let printStarted = false;
+      const startPrint = () => {
+        if (printStarted) return;
+        printStarted = true;
+        setTimeout(() => window.print(), 250);
+      };
+      window.addEventListener('afterprint', () => {
+        if (window.opener) window.opener.postMessage({type:'SYP_STICKER_PRINT_FINISHED'}, window.location.origin);
+      }, {once:true});
+      if (image && !image.complete) {
+        image.addEventListener('load', startPrint, {once:true});
+        image.addEventListener('error', startPrint, {once:true});
+        setTimeout(startPrint, 2500);
+      } else {
+        window.onload = startPrint;
+      }
+    <\/script></body></html>`;
+}
+
 function openReceiptWindow(receiptHtml: string, existingWindow?: Window | null) {
   const printWindow =
     existingWindow && !existingWindow.closed
@@ -1127,12 +1167,8 @@ export default function PosPage() {
     setSavingSale(true);
     setNotice("Saving sale to Supabase...");
 
-    // Reserve both sticker preview windows during the checkout click so the
-    // browser allows both previews to open after the sale has been saved.
+    // Reserve one combined sticker preview window during the checkout click.
     const reservedPrintWindow: Window | null = autoPrint
-      ? window.open("", "_blank", "width=420,height=780")
-      : null;
-    const reservedSecondPrintWindow: Window | null = autoPrint && secondPrintImage
       ? window.open("", "_blank", "width=420,height=780")
       : null;
 
@@ -1149,7 +1185,6 @@ export default function PosPage() {
         setNotice("Delivery order needs the customer name.");
         setSavingSale(false);
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-        if (reservedSecondPrintWindow && !reservedSecondPrintWindow.closed) reservedSecondPrintWindow.close();
         return;
       }
       if (!deliveryAddress.trim()) {
@@ -1498,78 +1533,62 @@ export default function PosPage() {
       publishCafeEvent("kitchen-order", kitchenOrder);
       publishCafeEvent("live-order", finishedSnapshot);
 
-      // Open both sticker previews together. The receipt keeps its existing
-      // automatic Epson print behavior after both sticker previews are closed.
+      // One print dialog contains both sticker sizes. The Epson receipt is
+      // sent only after this single combined preview has finished/closed.
       if (autoPrint) {
         void (async () => {
           try {
             if (!reservedPrintWindow || reservedPrintWindow.closed) {
-              throw new Error("Hindi mabuksan ang 1st print preview. I-check kung naka-block ang pop-up.");
-            }
-            if (secondPrintImage && (!reservedSecondPrintWindow || reservedSecondPrintWindow.closed)) {
-              throw new Error("Hindi mabuksan ang 2nd print preview. Payagan ang dalawang POS pop-up.");
+              throw new Error("Hindi mabuksan ang sticker print preview. I-check kung naka-block ang pop-up.");
             }
 
+            const combinedStickerHtml = secondPrintImage
+              ? buildCombinedCupStickerHtml(stickerHtml, secondPrintImage)
+              : stickerHtml;
             reservedPrintWindow.document.open();
-            reservedPrintWindow.document.write(stickerHtml);
+            reservedPrintWindow.document.write(combinedStickerHtml);
             reservedPrintWindow.document.close();
 
-            if (secondPrintImage && reservedSecondPrintWindow && !reservedSecondPrintWindow.closed) {
-              reservedSecondPrintWindow.document.open();
-              reservedSecondPrintWindow.document.write(buildUploadedCupStickerHtml(secondPrintImage, 50, 70));
-              reservedSecondPrintWindow.document.close();
-            }
-
             setNotice(secondPrintImage
-              ? "Dalawang sticker print preview ang binuksan. Isara ang pareho para automatic na ma-print ang receipt sa Epson."
+              ? "Isang print preview ang bukas para sa dalawang sticker (70×50 landscape at 50×70 portrait). Isara ang preview pagkatapos mag-print para automatic ang Epson receipt."
               : "Sticker print preview opened. Automatic ang receipt pagkatapos isara ang preview.");
 
-            const waitForPreviewClose = (previewWindow: Window, finishedType: string) =>
-              new Promise<void>((resolve) => {
-                let finished = false;
-                let closeCheck = 0;
-                const finish = () => {
-                  if (finished) return;
-                  finished = true;
-                  window.removeEventListener("message", onPrintFinished);
-                  window.clearInterval(closeCheck);
-                  resolve();
-                };
-                const onPrintFinished = (event: MessageEvent) => {
-                  if (
-                    event.source === previewWindow &&
-                    event.origin === window.location.origin &&
-                    event.data?.type === finishedType
-                  ) finish();
-                };
-                window.addEventListener("message", onPrintFinished);
-                closeCheck = window.setInterval(() => {
-                  if (previewWindow.closed) finish();
-                }, 300);
-              });
-
-            const previewWaits = [waitForPreviewClose(reservedPrintWindow, "SYP_STICKER_PRINT_FINISHED")];
-            if (secondPrintImage && reservedSecondPrintWindow) {
-              previewWaits.push(waitForPreviewClose(reservedSecondPrintWindow, "SYP_SECOND_STICKER_PRINT_FINISHED"));
-            }
-            await Promise.all(previewWaits);
+            await new Promise<void>((resolve) => {
+              let finished = false;
+              let closeCheck = 0;
+              const finish = () => {
+                if (finished) return;
+                finished = true;
+                window.removeEventListener("message", onPrintFinished);
+                window.clearInterval(closeCheck);
+                resolve();
+              };
+              const onPrintFinished = (event: MessageEvent) => {
+                if (
+                  event.source === reservedPrintWindow &&
+                  event.origin === window.location.origin &&
+                  event.data?.type === "SYP_STICKER_PRINT_FINISHED"
+                ) finish();
+              };
+              window.addEventListener("message", onPrintFinished);
+              closeCheck = window.setInterval(() => {
+                if (reservedPrintWindow.closed) finish();
+              }, 300);
+            });
 
             if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-            if (reservedSecondPrintWindow && !reservedSecondPrintWindow.closed) reservedSecondPrintWindow.close();
-            setNotice("Both sticker previews closed. Sending receipt to Epson...");
+            setNotice("Sticker print preview closed. Sending receipt to Epson...");
             await printReceiptDirectQz(receiptHtml, "SYP Receipt " + receiptNo);
             setNotice("Receipt sent to Epson. Refreshing POS...");
             window.setTimeout(() => window.location.reload(), 1800);
           } catch (error) {
             console.error("POS print flow failed:", error);
             if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-            if (reservedSecondPrintWindow && !reservedSecondPrintWindow.closed) reservedSecondPrintWindow.close();
             setNotice("Sale saved, pero may print error: " + String((error as any)?.message || error) + ". Gamitin ang Reprint Last Sticker / Receipt.");
           }
         })();
       } else {
         if (reservedPrintWindow && !reservedPrintWindow.closed) reservedPrintWindow.close();
-        if (reservedSecondPrintWindow && !reservedSecondPrintWindow.closed) reservedSecondPrintWindow.close();
       }
 
       thankYouTimerRef.current = window.setTimeout(() => {
