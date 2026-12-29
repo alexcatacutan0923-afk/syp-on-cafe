@@ -2352,8 +2352,12 @@ function buildStickerHtml(payload: {
           ...item.customization.addons.map((addon) => addon.name),
         ].filter(Boolean);
     const drinkNameLength = item.name.trim().length;
-    const drinkNameFontSize = drinkNameLength > 28 ? 8 : drinkNameLength > 22 ? 9 : drinkNameLength > 16 ? 10 : drinkNameLength > 11 ? 11 : 13;
-    const sharedQuote = escapeReceiptText(stickerQuote.text);
+    const stickerTextWidthPt = Math.max(1, (stickerWidth - 4) * 72 / 25.4);
+    const oneLineAtBaseSize = drinkNameLength * 0.56 * 13 <= stickerTextWidthPt;
+    const drinkNameFontSize = oneLineAtBaseSize
+      ? 13
+      : Math.max(7, Math.min(9.5, (stickerTextWidthPt * 2) / (Math.max(1, drinkNameLength) * 0.56)));
+    const sharedQuote = escapeReceiptText(quote.text);
     const regularSticker = `<article class="sticker">
       <header><strong>SYP ON CAFÉ</strong><span>ORDER ${escapeReceiptText(stickerQueueNo)}</span></header>
       <section class="customer-row"><section class="customer"><small>MADE FOR</small><b>${escapeReceiptText(customerName || "OUR KA-SYP")}</b></section><img class="sticker-qr" src="${STICKER_QR_DATA_URL}" alt="SYP social QR code"></section>
@@ -2385,8 +2389,8 @@ function buildStickerHtml(payload: {
     .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.4mm;min-height:17.5mm;max-height:17.5mm;flex:0 0 17.5mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4mm;min-width:0;flex:1}.sticker-qr{width:17.5mm;height:17.5mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:4.5pt;font-weight:900;letter-spacing:.04em;line-height:1}
     .customer b{font-size:6pt;font-weight:900;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .sticker main{flex:0 0 9mm;height:9mm;min-height:9mm;display:flex;flex-direction:column;justify-content:center;padding:.2mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1}.sticker h1{display:block;flex:none;line-height:1;max-height:7mm}
-    .sticker h1{font-size:13pt;line-height:1;font-weight:950;letter-spacing:-.035em;text-transform:uppercase;margin:.4mm 0 0;white-space:normal;overflow:hidden;overflow-wrap:anywhere;text-overflow:clip;max-width:100%;max-height:7mm}
+    .sticker main{flex:0 0 9mm;height:9mm;min-height:9mm;display:flex;flex-direction:column;justify-content:center;padding:.2mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1}
+    .sticker h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;flex:none;line-height:.95;font-weight:950;letter-spacing:-.035em;text-transform:uppercase;margin:.4mm 0 0;white-space:normal;overflow:hidden;overflow-wrap:anywhere;word-break:normal;text-overflow:clip;max-width:100%;max-height:7mm}
     .details{display:flex;flex-wrap:wrap;gap:.7mm 1.5mm;border-top:0;padding-top:.3mm;font-size:7pt;font-weight:900}
     .details span{white-space:nowrap}
     .notes{font-size:6pt;font-weight:800;margin-top:.5mm;overflow:hidden;max-height:4mm}.sticker-quote{font-size:5.2pt;line-height:1.05;font-style:italic;text-align:center;margin-top:.5mm;max-height:3mm;overflow:hidden}
