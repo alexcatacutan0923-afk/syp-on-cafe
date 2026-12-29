@@ -306,7 +306,7 @@ async function printStickerDirectQz(stickerHtml: string, jobName: string, sticke
       }
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       const config = w.qz.configs.create(stickerPrinter, {
-        units: "mm", size: { width: stickerWidth, height: stickerHeight }, orientation: "landscape",
+        units: "mm", size: { width: stickerWidth, height: stickerHeight }, orientation: stickerWidth >= stickerHeight ? "landscape" : "portrait",
         rotation: 0, margins: 0, scaleContent: false, jobName: jobName + " " + (index + 1) + "/" + stickerPages.length,
       });
       await w.qz.print(config, [{ type: "pixel", format: "html", flavor: "plain", data: pageHtml }]);
@@ -326,6 +326,15 @@ function buildPermanentCupStickerHtml() {
   </style></head><body>
   <article class="camera-sticker"><img src="${PERMANENT_CUP_STICKER_DATA_URL}" alt="SYP ON CAFE permanent cup design"></article>
   </body></html>`;
+}
+
+function buildUploadedCupStickerHtml(imageDataUrl: string, width = 50, height = 70) {
+  return `<!doctype html><html><head><meta charset="utf-8"><title>SYP Cup Design</title><style>
+    @page{size:${width}mm ${height}mm;margin:0}*{box-sizing:border-box}
+    html,body{margin:0;padding:0;width:${width}mm;height:${height}mm;overflow:hidden;background:#fff}
+    .camera-sticker{width:${width}mm;height:${height}mm;margin:0;padding:0;overflow:hidden;background:#fff}
+    .camera-sticker img{display:block;width:100%;height:100%;object-fit:contain}
+  </style></head><body><article class="camera-sticker"><img src="${imageDataUrl}" alt="Uploaded SYP cup sticker design"></article></body></html>`;
 }
 
 function openReceiptWindow(receiptHtml: string, existingWindow?: Window | null) {
@@ -508,12 +517,15 @@ export default function PosPage() {
   const [redeemFreeDrink, setRedeemFreeDrink] = useState(false);
   const [autoPrint, setAutoPrint] = useState(true);
   const [stickerWidth, setStickerWidth] = useState(50);
-  const [stickerHeight, setStickerHeight] = useState(40);
+  const [stickerHeight, setStickerHeight] = useState(70);
   const [stickerSizeLoaded, setStickerSizeLoaded] = useState(false);
   const [lastReceiptHtml, setLastReceiptHtml] = useState("");
   const [lastStickerHtml, setLastStickerHtml] = useState("");
   const [selectedPdfName, setSelectedPdfName] = useState("");
   const [selectedPdfUrl, setSelectedPdfUrl] = useState("");
+  const [secondPrintImage, setSecondPrintImage] = useState("");
+  const [secondPrintFileName, setSecondPrintFileName] = useState("");
+  const secondPrintInputRef = useRef<HTMLInputElement>(null);
   const pdfFileInputRef = useRef<HTMLInputElement>(null);
   const selectedPdfUrlRef = useRef<string | null>(null);
   const [savingSale, setSavingSale] = useState(false);
@@ -701,9 +713,10 @@ export default function PosPage() {
     setLastStickerHtml(window.localStorage.getItem(LAST_POS_STICKER_KEY) || "");
     try {
       const savedStickerSize = JSON.parse(window.localStorage.getItem(POS_STICKER_SIZE_KEY) || "{}");
-      if (!(savedStickerSize.width === 70 && savedStickerSize.height === 50) && Number.isFinite(savedStickerSize.width) && savedStickerSize.width >= 40 && savedStickerSize.width <= 100) setStickerWidth(savedStickerSize.width);
-      if (!(savedStickerSize.width === 70 && savedStickerSize.height === 50) && Number.isFinite(savedStickerSize.height) && savedStickerSize.height >= 30 && savedStickerSize.height <= 80) setStickerHeight(savedStickerSize.height);
-    } catch { /* Use the default 50 × 40 mm sticker size. */ }
+      const isLegacyDefault = (savedStickerSize.width === 50 && savedStickerSize.height === 40) || (savedStickerSize.width === 70 && savedStickerSize.height === 50);
+      if (!isLegacyDefault && Number.isFinite(savedStickerSize.width) && savedStickerSize.width >= 40 && savedStickerSize.width <= 100) setStickerWidth(savedStickerSize.width);
+      if (!isLegacyDefault && Number.isFinite(savedStickerSize.height) && savedStickerSize.height >= 30 && savedStickerSize.height <= 80) setStickerHeight(savedStickerSize.height);
+    } catch { /* Use the default 50 × 70 mm portrait sticker size. */ }
     setStickerSizeLoaded(true);
   }, []);
 
@@ -2032,17 +2045,35 @@ export default function PosPage() {
           >
             ↻ REPRINT LAST STICKER
           </button>
-          <button
-            className="reprint-button"
-            disabled={savingSale}
-            onClick={() => {
-              void printStickerDirectQz(buildPermanentCupStickerHtml(), "SYP Permanent Cup Sticker", 50, 40)
-                .then(() => setNotice("Permanent SYP cup sticker sent to TP870 S (50 × 40 mm)."))
-                .catch(error => setNotice("Permanent cup sticker print failed: " + String(error?.message || error)));
+          <input
+            ref={secondPrintInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            style={{ display: "none" }}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              if (!file.type.startsWith("image/")) { setNotice("Image file lang ang puwedeng i-upload."); return; }
+              if (file.size > 12 * 1024 * 1024) { setNotice("Maximum 12 MB ang image file."); event.target.value = ""; return; }
+              const reader = new FileReader();
+              reader.onload = () => { setSecondPrintImage(String(reader.result || "")); setSecondPrintFileName(file.name); setNotice("Cup design ready. I-print gamit ang 2nd Print."); };
+              reader.onerror = () => setNotice("Hindi mabasa ang image. Subukan ang PNG o JPG.");
+              reader.readAsDataURL(file);
             }}
-          >
-            2ND PRINT · PERMANENT CUP DESIGN
+          />
+          <button type="button" className="reprint-button" disabled={savingSale} onClick={() => secondPrintInputRef.current?.click()}>
+            {secondPrintFileName ? "CHANGE 2ND PRINT DESIGN" : "2ND PRINT · UPLOAD CUP DESIGN"}
           </button>
+          {secondPrintImage && (
+            <>
+              <div className="small" style={{ marginTop: 6, overflowWrap: "anywhere" }}>Design: {secondPrintFileName} · 50 × 70 mm Portrait</div>
+              <button type="button" className="reprint-button" disabled={savingSale} onClick={() => {
+                void printStickerDirectQz(buildUploadedCupStickerHtml(secondPrintImage, 50, 70), "SYP Cup Design 2nd Print", 50, 70)
+                  .then(() => setNotice("2nd Print sent to TP870 S · 50 × 70 mm Portrait."))
+                  .catch(error => setNotice("2nd Print failed: " + String(error?.message || error)));
+              }}>PRINT 2ND DESIGN</button>
+            </>
+          )}
           <button
             className="reprint-button"
             disabled={!lastReceiptHtml || savingSale}
@@ -2386,7 +2417,7 @@ function buildStickerHtml(payload: {
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:.3mm solid #111;padding-bottom:.7mm}
     header strong{font-size:10pt;font-weight:950;letter-spacing:.03em}
     header span{font-size:6pt;font-weight:900}
-    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.4mm;min-height:17.5mm;max-height:17.5mm;flex:0 0 17.5mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4mm;min-width:0;flex:1}.sticker-qr{width:17.5mm;height:17.5mm;object-fit:contain;image-rendering:pixelated;flex:none}
+    .customer-row{display:flex;align-items:center;justify-content:space-between;gap:1.5mm;padding-top:.4mm;min-height:17.5mm;max-height:17.5mm;flex:0 0 17.5mm}.customer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.4mm;min-width:0;flex:1}.sticker-qr{width:23mm;height:23mm;object-fit:contain;image-rendering:pixelated;flex:none}
     .customer small,.sticker main small{font-size:4.5pt;font-weight:900;letter-spacing:.04em;line-height:1}
     .customer b{font-size:6pt;font-weight:900;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .sticker main{flex:0 0 9mm;height:9mm;min-height:9mm;display:flex;flex-direction:column;justify-content:center;padding:.2mm 0;overflow:hidden}.sticker main small{flex:none;line-height:1}
