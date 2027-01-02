@@ -228,8 +228,57 @@ export default function DesignCupPage() {
   const width = dimensions[0];
   const height = dimensions[1];
 
+  const [batch, setBatch] = useState<string[]>([]);
+  const [printing, setPrinting] = useState(false);
+  function renderSticker(quote: string) {
+    return (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" style={{width:"100%",height:"100%"}} preserveAspectRatio="xMidYMid meet">
+                <rect width="700" height="500" fill="white"/>
+                <rect x="12" y="12" width="676" height="476" rx="12" fill="none" stroke="black" strokeWidth="4"/>
+                <rect x="21" y="21" width="658" height="458" rx="7" fill="none" stroke="black" strokeWidth="1.5"/>
+                <g fill="black" textAnchor="middle" fontFamily="Arial, sans-serif">
+                  <text x="350" y="48" fontSize="15" letterSpacing="4" fontWeight="bold">ORANI, BATAAN • EST. 2026</text>
+                  <text x="350" y="92" fontSize="42" fontWeight="900" letterSpacing="2">SYP ON CAFÉ</text>
+                  <text x="350" y="117" fontSize="17" letterSpacing="3">STREET • ICED • BREWED</text>
+                  <path d="M45 133 H655" stroke="black" strokeWidth="2"/>
+                    <g transform="translate(48 146) scale(.34)" fill="black" fillRule="evenodd">
+                    <path d="M249,339 L199,338 L181,344 L171,353 L166,361 L161,380 L162,390 L181,390 L183,372 L188,364 L196,358 L202,356 L249,355 Z M180,196 L178,198 L199,206 L210,216 L216,227 L219,245 L222,248 L230,234 L232,224 L227,208 L221,201 L211,195 L191,193 Z M65,139 L67,175 L77,215 L91,245 L113,276 L135,296 L169,316 L202,326 L254,328 L267,338 L271,347 L271,357 L263,368 L255,372 L203,373 L203,390 L259,390 L276,384 L285,376 L291,363 L292,350 L287,333 L276,321 L295,312 L318,297 L338,277 L351,260 L362,239 L372,212 L381,159 L399,158 L408,162 L415,173 L415,188 L410,203 L401,216 L385,230 L375,235 L369,254 L388,249 L406,238 L418,226 L426,214 L434,191 L434,168 L431,158 L422,146 L411,140 L263,139 L280,158 L358,159 L359,171 L351,209 L343,229 L331,250 L322,262 L297,285 L285,293 L260,304 L240,308 L218,308 L193,303 L168,292 L139,271 L126,257 L111,236 L99,212 L91,188 L87,160 L91,158 L198,159 L208,157 L190,139 Z M254,30 L232,30 L207,41 L192,58 L185,77 L186,104 L196,126 L209,141 L244,167 L258,181 L262,189 L263,198 L260,208 L236,237 L227,254 L223,270 L224,296 L240,295 L240,279 L243,266 L251,251 L275,222 L283,204 L283,189 L275,170 L260,155 L231,134 L216,119 L206,99 L206,77 L213,62 L231,49 L250,48 L257,50 L270,61 L275,73 L275,84 L271,93 L265,98 L252,99 L243,92 L239,74 L225,74 L224,89 L231,107 L245,117 L266,119 L281,112 L289,103 L295,88 L295,71 L292,61 L285,49 L275,39 Z"/>
+                  </g>
+                  <text x="435" y="178" fontSize="15" letterSpacing="3" fontWeight="bold">A NOTE FROM SYP</text>
+                  <foreignObject x="215" y="188" width="420" height="88">
+                    <div xmlns="http://www.w3.org/1999/xhtml" style={{fontFamily:"Georgia, serif",fontSize:28,fontStyle:"italic",fontWeight:700,textAlign:"center",lineHeight:1.15,color:"black",display:"flex",alignItems:"center",justifyContent:"center",height:"100%"}}>“{quote}”</div>
+                  </foreignObject>
+                  <path d="M45 290 H655" stroke="black" strokeWidth="3"/>
+                  <text x="210" y="324" fontSize="16" letterSpacing="3" fontWeight="bold">CRAFTED WITH LOVE FOR</text>
+                  <text x="210" y="357" fontSize={27} fontWeight="900">KA-SYP</text>
+                  <text x="210" y="388" fontSize="17" fontFamily="Georgia, serif" fontStyle="italic">Sip together, stay longer.</text>
+                  <text x="210" y="424" fontSize="17" fontWeight="bold">@SYPONCAFE</text>
+                  <path d="M45 442 H655" stroke="black" strokeWidth="2"/>
+                  <text x="350" y="465" fontSize="15" fontWeight="bold" letterSpacing="3">SYP ON CAFÉ • ORANI, BATAAN</text>
+                  {showQR && <><image href="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=https%3A%2F%2Fwww.facebook.com%2FSypOnCafe" x="493" y="300" width="120" height="120"/><text x="553" y="434" fontSize="12" fontWeight="bold">SCAN TO VISIT</text></>}
+                </g>
+              </svg>);
+  }
+  useEffect(() => {
+    if (!printing) return;
+    const timer = window.setTimeout(() => {
+      window.print();
+      setPrinting(false);
+      setBatch([]);
+      setQuoteIndex(i => (i + 1) % quotes.length);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [printing]);
+  function printBatch() {
+    const pool = [...quotes];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    setBatch(Array.from({length:qty}, (_, i) => pool[i % pool.length]));
+    setPrinting(true);
+  }
   return (
-    <main className="studio">
+    <main className={"studio" + (printing ? " batch-printing" : "")}>
       <style jsx global>{`
         * { box-sizing: border-box; }
         html, body { margin:0; min-height:100%; background:#090909; color:#f7f7f7; font-family:Arial,Helvetica,sans-serif; }
@@ -264,6 +313,11 @@ export default function DesignCupPage() {
           @page { size:${width}mm ${height}mm; margin:0; }
           html,body { width:${width}mm!important; height:${height}mm!important; margin:0!important; padding:0!important; background:#fff!important; }
           body * { visibility:hidden!important; }
+          .batch-printing .layout,.batch-printing .top { display:none!important; }
+          .batch-pages,.batch-pages * { visibility:visible!important; }
+          .batch-pages { display:block!important; position:absolute; top:0; left:0; }
+          .batch-page { width:${width}mm; height:${height}mm; break-after:page; page-break-after:always; overflow:hidden; }
+          .batch-page:last-child { break-after:auto; page-break-after:auto; }
           .print-sheet,.print-sheet * { visibility:visible!important; }
           .print-sheet { position:fixed!important; inset:0!important; width:${width}mm!important; height:${height}mm!important; margin:0!important; padding:0!important; box-shadow:none!important; border:0!important; background:#fff!important; }
           .print-sheet img { width:100%!important; height:100%!important; object-fit:${fit}!important; }
@@ -306,7 +360,8 @@ export default function DesignCupPage() {
               <button className={fit === "cover" ? "active" : ""} onClick={() => setFit("cover")}>Fill / crop</button>
             </div>
           </div>
-          <button className="action primary" onClick={() => { window.print(); setQuoteIndex(i=>(i+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length); }}>Print Sticker</button>
+          <div className="field"><label>Number of stickers</label><input className="edit" type="number" min={1} max={500} value={qty} onChange={e=>setQty(Math.max(1,Math.min(500,Number(e.target.value)||1)))} /><small>Random quotes per sticker; no repeats until the pool is exhausted.</small></div>
+          <button className="action primary" onClick={printBatch}>Print {qty} Sticker(s)</button>
           <button className="action" onClick={() => { setArtwork(current => { if (current.startsWith("blob:")) URL.revokeObjectURL(current); return ""; }); setFileName(""); if (fileRef.current) fileRef.current.value = ""; }}>Use signature design</button>
           <div className="note">Recommended: piliin ang “Fit whole image” para walang maputol sa artwork. Sa printer settings, gamitin ang Actual Size / 100% at tamang paper size. Standalone page ito; hindi nito binabago ang POS printing.</div>
         </aside>
@@ -317,37 +372,13 @@ export default function DesignCupPage() {
             <div className="sheet print-sheet"><img src={artwork} alt="Full sticker artwork preview" /></div>
           ) : (
             <div className="sheet print-sheet">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" style={{width:"100%",height:"100%"}} preserveAspectRatio="xMidYMid meet">
-                <rect width="700" height="500" fill="white"/>
-                <rect x="12" y="12" width="676" height="476" rx="12" fill="none" stroke="black" strokeWidth="4"/>
-                <rect x="21" y="21" width="658" height="458" rx="7" fill="none" stroke="black" strokeWidth="1.5"/>
-                <g fill="black" textAnchor="middle" fontFamily="Arial, sans-serif">
-                  <text x="350" y="48" fontSize="15" letterSpacing="4" fontWeight="bold">ORANI, BATAAN • EST. 2026</text>
-                  <text x="350" y="92" fontSize="42" fontWeight="900" letterSpacing="2">SYP ON CAFÉ</text>
-                  <text x="350" y="117" fontSize="17" letterSpacing="3">STREET • ICED • BREWED</text>
-                  <path d="M45 133 H655" stroke="black" strokeWidth="2"/>
-                    <g transform="translate(48 146) scale(.34)" fill="black" fillRule="evenodd">
-                    <path d="M249,339 L199,338 L181,344 L171,353 L166,361 L161,380 L162,390 L181,390 L183,372 L188,364 L196,358 L202,356 L249,355 Z M180,196 L178,198 L199,206 L210,216 L216,227 L219,245 L222,248 L230,234 L232,224 L227,208 L221,201 L211,195 L191,193 Z M65,139 L67,175 L77,215 L91,245 L113,276 L135,296 L169,316 L202,326 L254,328 L267,338 L271,347 L271,357 L263,368 L255,372 L203,373 L203,390 L259,390 L276,384 L285,376 L291,363 L292,350 L287,333 L276,321 L295,312 L318,297 L338,277 L351,260 L362,239 L372,212 L381,159 L399,158 L408,162 L415,173 L415,188 L410,203 L401,216 L385,230 L375,235 L369,254 L388,249 L406,238 L418,226 L426,214 L434,191 L434,168 L431,158 L422,146 L411,140 L263,139 L280,158 L358,159 L359,171 L351,209 L343,229 L331,250 L322,262 L297,285 L285,293 L260,304 L240,308 L218,308 L193,303 L168,292 L139,271 L126,257 L111,236 L99,212 L91,188 L87,160 L91,158 L198,159 L208,157 L190,139 Z M254,30 L232,30 L207,41 L192,58 L185,77 L186,104 L196,126 L209,141 L244,167 L258,181 L262,189 L263,198 L260,208 L236,237 L227,254 L223,270 L224,296 L240,295 L240,279 L243,266 L251,251 L275,222 L283,204 L283,189 L275,170 L260,155 L231,134 L216,119 L206,99 L206,77 L213,62 L231,49 L250,48 L257,50 L270,61 L275,73 L275,84 L271,93 L265,98 L252,99 L243,92 L239,74 L225,74 L224,89 L231,107 L245,117 L266,119 L281,112 L289,103 L295,88 L295,71 L292,61 L285,49 L275,39 Z"/>
-                  </g>
-                  <text x="435" y="178" fontSize="15" letterSpacing="3" fontWeight="bold">A NOTE FROM SYP</text>
-                  <foreignObject x="215" y="188" width="420" height="88">
-                    <div xmlns="http://www.w3.org/1999/xhtml" style={{fontFamily:"Georgia, serif",fontSize:28,fontStyle:"italic",fontWeight:700,textAlign:"center",lineHeight:1.15,color:"black",display:"flex",alignItems:"center",justifyContent:"center",height:"100%"}}>“{quote}”</div>
-                  </foreignObject>
-                  <path d="M45 290 H655" stroke="black" strokeWidth="3"/>
-                  <text x="210" y="324" fontSize="16" letterSpacing="3" fontWeight="bold">CRAFTED WITH LOVE FOR</text>
-                  <text x="210" y="357" fontSize={27} fontWeight="900">KA-SYP</text>
-                  <text x="210" y="388" fontSize="17" fontFamily="Georgia, serif" fontStyle="italic">Sip together, stay longer.</text>
-                  <text x="210" y="424" fontSize="17" fontWeight="bold">@SYPONCAFE</text>
-                  <path d="M45 442 H655" stroke="black" strokeWidth="2"/>
-                  <text x="350" y="465" fontSize="15" fontWeight="bold" letterSpacing="3">SYP ON CAFÉ • ORANI, BATAAN</text>
-                  {showQR && <><image href="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data=https%3A%2F%2Fwww.facebook.com%2FSypOnCafe" x="493" y="300" width="120" height="120"/><text x="553" y="434" fontSize="12" fontWeight="bold">SCAN TO VISIT</text></>}
-                </g>
-              </svg>
+              {renderSticker(quote)}
             </div>
           )}
           {fileName && <div className="file-name">{fileName}</div>}
         </section>
       </section>
+    {printing && <div className="batch-pages" style={{display:"none"}}>{batch.map((q,i)=><div className="batch-page" key={i}>{artwork ? <img src={artwork} style={{width:"100%",height:"100%",objectFit:fit}} /> : renderSticker(q)}</div>)}</div>}
     </main>
   );
 }
