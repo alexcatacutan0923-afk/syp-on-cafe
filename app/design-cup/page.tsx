@@ -285,7 +285,7 @@ export default function DesignCupPage() {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    setBatch(Array.from({length:qty}, (_, i) => pool[i % pool.length]));
+    setBatch(Array.from({length:Math.floor(qty)}, (_, i) => pool[i % pool.length]));
     setPrinting(true);
   }
   return (
@@ -322,12 +322,12 @@ export default function DesignCupPage() {
         @media(max-width:760px) { .studio{padding:14px}.layout{grid-template-columns:1fr}.preview{min-height:480px}.top{align-items:flex-start}.brand img{width:38px;height:38px} }
         @media print {
           @page { size:${width}mm ${height}mm; margin:0; }
-          html,body { width:${width}mm!important; height:${height}mm!important; margin:0!important; padding:0!important; background:#fff!important; }
+          html,body { width:${width}mm!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; background:#fff!important; }
           body * { visibility:hidden!important; }
           .batch-printing { padding:0!important; margin:0!important; min-height:0!important; }
           .batch-printing .layout,.batch-printing .top { display:none!important; }
           .batch-pages,.batch-pages * { visibility:visible!important; }
-          .batch-pages { display:block!important; position:absolute; top:0; left:0; }
+          .batch-pages { display:block!important; position:static!important; margin:0!important; padding:0!important; }
           .batch-page svg { display:block; width:100%!important; height:100%!important; }
           .batch-page { width:${width}mm; height:${height}mm; break-after:page; page-break-after:always; overflow:hidden; }
           .batch-page:last-child { break-after:auto; page-break-after:auto; }
@@ -348,7 +348,7 @@ export default function DesignCupPage() {
       <section className="layout">
         <aside className="panel">
           <h1>Signature Cup Sticker</h1>
-          <p className="sub">Permanent SYP design • Black & white • Vector artwork. Customize the drink name, dedication and quote, or upload your own artwork.</p>
+          <p className="sub">Permanent SYP branding • Random quotes per sticker • 70 × 50 mm landscape. Upload artwork only if needed.</p>
 
           
           <div className="field"><label>Random branding quote</label><p className="sub">{quote}</p><button className="action" onClick={()=>setQuoteIndex(i=>(i+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length)}>Shuffle quote</button></div>
