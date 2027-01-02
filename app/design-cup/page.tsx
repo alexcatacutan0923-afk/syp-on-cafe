@@ -313,9 +313,11 @@ export default function DesignCupPage() {
           @page { size:${width}mm ${height}mm; margin:0; }
           html,body { width:${width}mm!important; height:${height}mm!important; margin:0!important; padding:0!important; background:#fff!important; }
           body * { visibility:hidden!important; }
+          .batch-printing { padding:0!important; margin:0!important; min-height:0!important; }
           .batch-printing .layout,.batch-printing .top { display:none!important; }
           .batch-pages,.batch-pages * { visibility:visible!important; }
           .batch-pages { display:block!important; position:absolute; top:0; left:0; }
+          .batch-page svg { display:block; width:100%!important; height:100%!important; }
           .batch-page { width:${width}mm; height:${height}mm; break-after:page; page-break-after:always; overflow:hidden; }
           .batch-page:last-child { break-after:auto; page-break-after:auto; }
           .print-sheet,.print-sheet * { visibility:visible!important; }
