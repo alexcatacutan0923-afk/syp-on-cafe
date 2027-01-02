@@ -147,7 +147,7 @@ export default function DesignCupPage() {
           <p className="sub">Permanent SYP design • Black & white • Vector artwork. Customize the drink name, dedication and quote, or upload your own artwork.</p>
 
           
-          <div className="field"><label>Branding quote</label><p className="sub">{quote}</p><button className="action" onClick={()=>setQuoteIndex(i=>(i+1)%quotes.length)}>Next quote</button></div>
+          <div className="field"><label>Random branding quote</label><p className="sub">{quote}</p><button className="action" onClick={()=>setQuoteIndex(i=>(i+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length)}>Shuffle quote</button></div>
           
           <div className="field"><label><input type="checkbox" checked={showQR} onChange={e=>setShowQR(e.target.checked)} /> Include QR</label></div>
           <div className="field">
@@ -169,7 +169,7 @@ export default function DesignCupPage() {
               <button className={fit === "cover" ? "active" : ""} onClick={() => setFit("cover")}>Fill / crop</button>
             </div>
           </div>
-          <button className="action primary" onClick={() => { window.print(); setQuoteIndex(i=>(i+1)%quotes.length); }}>Print Sticker</button>
+          <button className="action primary" onClick={() => { window.print(); setQuoteIndex(i=>(i+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length); }}>Print Sticker</button>
           <button className="action" onClick={() => { setArtwork(current => { if (current.startsWith("blob:")) URL.revokeObjectURL(current); return ""; }); setFileName(""); if (fileRef.current) fileRef.current.value = ""; }}>Use signature design</button>
           <div className="note">Recommended: piliin ang “Fit whole image” para walang maputol sa artwork. Sa printer settings, gamitin ang Actual Size / 100% at tamang paper size. Standalone page ito; hindi nito binabago ang POS printing.</div>
         </aside>
