@@ -40,7 +40,7 @@ export default function DesignCupPage() {
         .preview { min-height:620px; display:flex; flex-direction:column; align-items:center; }
         .preview-head { width:100%; display:flex; justify-content:space-between; gap:12px; color:#aaa; font-size:11px; margin-bottom:18px; }
         .sheet { width:min(100%, 420px); aspect-ratio: ${width} / ${height}; background:#fff; color:#080808; padding:4.5%; display:flex; flex-direction:column; align-items:center; position:relative; overflow:hidden; border:1px solid #ddd; box-shadow:0 12px 45px #0008; text-align:center; }
-        .sheet:before { content:""; position:absolute; inset:2.2%; border:1px solid #111; pointer-events:none; }
+        .frame { position:absolute; inset:2.5%; width:95%; height:95%; pointer-events:none; display:block; }
         .micro { font-size:clamp(5px,1.2vw,8px); letter-spacing:.22em; font-weight:800; }
         .headline { font-family:Georgia, "Times New Roman", serif; font-weight:900; font-size:clamp(16px,4.4vw,31px); line-height:.9; letter-spacing:-.06em; margin-top:5%; max-width:95%; }
         .headline em { display:block; font-style:italic; font-weight:400; }
@@ -61,7 +61,7 @@ export default function DesignCupPage() {
           body * { visibility:hidden!important; }
           .print-sheet,.print-sheet * { visibility:visible!important; }
           .print-sheet { position:fixed!important; inset:0!important; width:${width}mm!important; height:${height}mm!important; margin:0!important; padding:4.5%!important; border:0!important; box-shadow:none!important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-          .print-sheet:before { inset:2.2%!important; }
+          .print-sheet .frame { inset:2.5%!important; width:95%!important; height:95%!important; }
         }
       `}</style>
 
@@ -110,6 +110,7 @@ export default function DesignCupPage() {
         <section className="preview">
           <div className="preview-head"><b>LIVE VECTOR PREVIEW</b><span>{width} × {height} mm</span></div>
           <div className="sheet print-sheet">
+            <svg className="frame" viewBox="0 0 1000 1400" preserveAspectRatio="none" aria-hidden="true"><rect x="8" y="8" width="984" height="1384" rx="30" fill="none" stroke="#111" strokeWidth="5"/><rect x="20" y="20" width="960" height="1360" rx="23" fill="none" stroke="#111" strokeWidth="2"/></svg>
             <div className="micro">SYP ON CAFÉ · ORANI, BATAAN</div>
             <div className="headline">YOU LOOK LIKE <em>you need</em> COFFEE.</div>
             <svg className="cup-art" viewBox="0 0 220 170" role="img" aria-label="Vector illustration of an iced coffee cup">
