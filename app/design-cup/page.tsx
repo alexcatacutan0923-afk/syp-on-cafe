@@ -244,9 +244,20 @@ export default function DesignCupPage() {
                     <path d="M249,339 L199,338 L181,344 L171,353 L166,361 L161,380 L162,390 L181,390 L183,372 L188,364 L196,358 L202,356 L249,355 Z M180,196 L178,198 L199,206 L210,216 L216,227 L219,245 L222,248 L230,234 L232,224 L227,208 L221,201 L211,195 L191,193 Z M65,139 L67,175 L77,215 L91,245 L113,276 L135,296 L169,316 L202,326 L254,328 L267,338 L271,347 L271,357 L263,368 L255,372 L203,373 L203,390 L259,390 L276,384 L285,376 L291,363 L292,350 L287,333 L276,321 L295,312 L318,297 L338,277 L351,260 L362,239 L372,212 L381,159 L399,158 L408,162 L415,173 L415,188 L410,203 L401,216 L385,230 L375,235 L369,254 L388,249 L406,238 L418,226 L426,214 L434,191 L434,168 L431,158 L422,146 L411,140 L263,139 L280,158 L358,159 L359,171 L351,209 L343,229 L331,250 L322,262 L297,285 L285,293 L260,304 L240,308 L218,308 L193,303 L168,292 L139,271 L126,257 L111,236 L99,212 L91,188 L87,160 L91,158 L198,159 L208,157 L190,139 Z M254,30 L232,30 L207,41 L192,58 L185,77 L186,104 L196,126 L209,141 L244,167 L258,181 L262,189 L263,198 L260,208 L236,237 L227,254 L223,270 L224,296 L240,295 L240,279 L243,266 L251,251 L275,222 L283,204 L283,189 L275,170 L260,155 L231,134 L216,119 L206,99 L206,77 L213,62 L231,49 L250,48 L257,50 L270,61 L275,73 L275,84 L271,93 L265,98 L252,99 L243,92 L239,74 L225,74 L224,89 L231,107 L245,117 L266,119 L281,112 L289,103 L295,88 L295,71 L292,61 L285,49 L275,39 Z"/>
                   </g>
                   <text x="435" y="178" fontSize="15" letterSpacing="3" fontWeight="bold">A NOTE FROM SYP</text>
-                  <foreignObject x="215" y="188" width="420" height="88">
-                    <div xmlns="http://www.w3.org/1999/xhtml" style={{fontFamily:"Georgia, serif",fontSize:28,fontStyle:"italic",fontWeight:700,textAlign:"center",lineHeight:1.15,color:"black",display:"flex",alignItems:"center",justifyContent:"center",height:"100%"}}>“{quote}”</div>
-                  </foreignObject>
+                  <g fill="black" fontFamily="Georgia, serif" fontStyle="italic" fontWeight="bold" textAnchor="middle">
+                    {(() => {
+                      const words = ("“" + quote + "”").split(" ");
+                      const lines: string[] = [];
+                      let line = "";
+                      for (const word of words) {
+                        if (line && (line + " " + word).length > 27) { lines.push(line); line = word; }
+                        else { line = line ? line + " " + word : word; }
+                      }
+                      if (line) lines.push(line);
+                      const font = lines.length > 2 ? 21 : 26;
+                      return lines.map((part, i) => <text key={i} x="435" y={228 + (i - (lines.length - 1) / 2) * 25} fontSize={font}>{part}</text>);
+                    })()}
+                  </g>
                   <path d="M45 290 H655" stroke="black" strokeWidth="3"/>
                   <text x="210" y="324" fontSize="16" letterSpacing="3" fontWeight="bold">CRAFTED WITH LOVE FOR</text>
                   <text x="210" y="357" fontSize={27} fontWeight="900">KA-SYP</text>
