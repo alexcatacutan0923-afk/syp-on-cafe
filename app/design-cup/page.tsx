@@ -24,11 +24,69 @@ export default function DesignCupPage() {
     setFileName(file.name);
   }
 
-  const [quote, setQuote] = useState("A little cup of happy.");
-  const [drink, setDrink] = useState("SPANISH LATTE");
-  const [recipient, setRecipient] = useState("OUR KA-SYP");
+  
+  const [quoteIndex, setQuoteIndex] = useState(0);
+  
   const [qty, setQty] = useState(1);
   const [showQR, setShowQR] = useState(true);
+  const quotes = [
+"Good coffee, good company.",
+"Take a sip and slow down.",
+"Small moments, big smiles.",
+"Your break starts here.",
+"Made with care, shared with love.",
+"Life tastes better with coffee.",
+"Find joy in the little things.",
+"One cup at a time.",
+"Pause. Sip. Enjoy.",
+"Today is a fresh start.",
+"Coffee first, worries later.",
+"A little sweetness goes a long way.",
+"Good days begin with a sip.",
+"Stay warm, stay kind.",
+"Make time for a little joy.",
+"Your moment, your cup.",
+"Cheers to simple pleasures.",
+"Enjoy the little things.",
+"Freshly brewed for your day.",
+"Take a break. You deserve it.",
+"Good vibes, one sip away.",
+"Here's to a brighter day.",
+"Slow down and savor the moment.",
+"Coffee tastes better together.",
+"Made for your happy moments.",
+"Let your day unfold gently.",
+"Stay curious, keep sipping.",
+"Every cup has a story.",
+"Find your calm in a cup.",
+"Share a smile, share a coffee.",
+"One sip can make your day.",
+"Enjoy the journey, not just the cup.",
+"A good day is brewing.",
+"Drink in the good moments.",
+"Sweet moments are worth sharing.",
+"Your daily dose of comfort.",
+"Take today one sip at a time.",
+"Kindness is always in season.",
+"Make today a little sweeter.",
+"Good things take time, like coffee.",
+"Stay grounded, dream big.",
+"A cup of comfort, just for you.",
+"Your smile looks good today.",
+"Keep it simple, keep it sweet.",
+"Here's to good conversations.",
+"Celebrate the little wins.",
+"Brewing happiness in every cup.",
+"Take a moment to enjoy this.",
+"Coffee and a little me time.",
+"Better days are brewing.",
+"Made for moments like this.",
+"Thanks for sharing this moment.",
+"Enjoy your cup, KasYP!",
+"Stay cozy, sip happy.",
+"Good company makes the best memories."
+];
+  const quote = quotes[quoteIndex % quotes.length];
   const dimensions = size.split("x").map(Number);
   const width = dimensions[0];
   const height = dimensions[1];
@@ -88,9 +146,9 @@ export default function DesignCupPage() {
           <h1>Signature Cup Sticker</h1>
           <p className="sub">Permanent SYP design • Black & white • Vector artwork. Customize the drink name, dedication and quote, or upload your own artwork.</p>
 
-          <div className="field"><label>Drink name</label><input className="edit" value={drink} onChange={e=>setDrink(e.target.value)} /></div>
-          <div className="field"><label>Short quote</label><input className="edit" value={quote} onChange={e=>setQuote(e.target.value)} /></div>
-          <div className="field"><label>Made for</label><input className="edit" value={recipient} onChange={e=>setRecipient(e.target.value)} /></div>
+          
+          <div className="field"><label>Branding quote</label><p className="sub">{quote}</p><button className="action" onClick={()=>setQuoteIndex(i=>(i+1)%quotes.length)}>Next quote</button></div>
+          
           <div className="field"><label><input type="checkbox" checked={showQR} onChange={e=>setShowQR(e.target.checked)} /> Include QR</label></div>
           <div className="field">
             <label>Optional custom artwork</label>
@@ -111,7 +169,7 @@ export default function DesignCupPage() {
               <button className={fit === "cover" ? "active" : ""} onClick={() => setFit("cover")}>Fill / crop</button>
             </div>
           </div>
-          <button className="action primary" onClick={() => window.print()}>Print Sticker</button>
+          <button className="action primary" onClick={() => { window.print(); setQuoteIndex(i=>(i+1)%quotes.length); }}>Print Sticker</button>
           <button className="action" onClick={() => { setArtwork(current => { if (current.startsWith("blob:")) URL.revokeObjectURL(current); return ""; }); setFileName(""); if (fileRef.current) fileRef.current.value = ""; }}>Use signature design</button>
           <div className="note">Recommended: piliin ang “Fit whole image” para walang maputol sa artwork. Sa printer settings, gamitin ang Actual Size / 100% at tamang paper size. Standalone page ito; hindi nito binabago ang POS printing.</div>
         </aside>
@@ -131,15 +189,16 @@ export default function DesignCupPage() {
                   <text x="350" y="92" fontSize="42" fontWeight="900" letterSpacing="2">SYP ON CAFÉ</text>
                   <text x="350" y="117" fontSize="17" letterSpacing="3">STREET • ICED • BREWED</text>
                   <path d="M45 133 H655" stroke="black" strokeWidth="2"/>
-                  <g transform="translate(52 150)" fill="none" stroke="black" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 34 H126 Q120 112 70 112 Q20 112 12 34 Z M126 45 Q160 38 148 69 Q141 82 122 82 M30 122 H112 M52 23 Q36 8 53 0 M82 23 Q66 8 83 0"/>
+                    <g transform="translate(48 146) scale(.34)" fill="black" fillRule="evenodd">
+                    <path d="M249,339 L199,338 L181,344 L171,353 L166,361 L161,380 L162,390 L181,390 L183,372 L188,364 L196,358 L202,356 L249,355 Z M180,196 L178,198 L199,206 L210,216 L216,227 L219,245 L222,248 L230,234 L232,224 L227,208 L221,201 L211,195 L191,193 Z M65,139 L67,175 L77,215 L91,245 L113,276 L135,296 L169,316 L202,326 L254,328 L267,338 L271,347 L271,357 L263,368 L255,372 L203,373 L203,390 L259,390 L276,384 L285,376 L291,363 L292,350 L287,333 L276,321 L295,312 L318,297 L338,277 L351,260 L362,239 L372,212 L381,159 L399,158 L408,162 L415,173 L415,188 L410,203 L401,216 L385,230 L375,235 L369,254 L388,249 L406,238 L418,226 L426,214 L434,191 L434,168 L431,158 L422,146 L411,140 L263,139 L280,158 L358,159 L359,171 L351,209 L343,229 L331,250 L322,262 L297,285 L285,293 L260,304 L240,308 L218,308 L193,303 L168,292 L139,271 L126,257 L111,236 L99,212 L91,188 L87,160 L91,158 L198,159 L208,157 L190,139 Z M254,30 L232,30 L207,41 L192,58 L185,77 L186,104 L196,126 L209,141 L244,167 L258,181 L262,189 L263,198 L260,208 L236,237 L227,254 L223,270 L224,296 L240,295 L240,279 L243,266 L251,251 L275,222 L283,204 L283,189 L275,170 L260,155 L231,134 L216,119 L206,99 L206,77 L213,62 L231,49 L250,48 L257,50 L270,61 L275,73 L275,84 L271,93 L265,98 L252,99 L243,92 L239,74 L225,74 L224,89 L231,107 L245,117 L266,119 L281,112 L289,103 L295,88 L295,71 L292,61 L285,49 L275,39 Z"/>
                   </g>
-                  <text x="435" y="181" fontSize="17" letterSpacing="3">YOUR CUP OF</text>
-                  <text x="435" y="225" fontSize={Math.min(39, 440/Math.max(1,drink.length)*1.6)} fontWeight="900">{drink.toUpperCase().slice(0,40)}</text>
-                  <text x="435" y="254" fontSize={Math.min(21, 440/Math.max(1,quote.length)*1.5)} fontFamily="Georgia, serif" fontStyle="italic">“{quote.slice(0,65)}”</text>
+                  <text x="435" y="178" fontSize="15" letterSpacing="3" fontWeight="bold">A NOTE FROM SYP</text>
+                  <foreignObject x="215" y="188" width="420" height="88">
+                    <div xmlns="http://www.w3.org/1999/xhtml" style={{fontFamily:"Georgia, serif",fontSize:28,fontStyle:"italic",fontWeight:700,textAlign:"center",lineHeight:1.15,color:"black",display:"flex",alignItems:"center",justifyContent:"center",height:"100%"}}>“{quote}”</div>
+                  </foreignObject>
                   <path d="M45 290 H655" stroke="black" strokeWidth="3"/>
                   <text x="210" y="324" fontSize="16" letterSpacing="3" fontWeight="bold">CRAFTED WITH LOVE FOR</text>
-                  <text x="210" y="357" fontSize={Math.min(27, 300/Math.max(1,recipient.length)*1.5)} fontWeight="900">{recipient.toUpperCase().slice(0,30)}</text>
+                  <text x="210" y="357" fontSize={Math.min(27, 300/Math.max(1,recipient.length)*1.5)} fontWeight="900">KA-SYP</text>
                   <text x="210" y="388" fontSize="17" fontFamily="Georgia, serif" fontStyle="italic">Sip together, stay longer.</text>
                   <text x="210" y="424" fontSize="17" fontWeight="bold">@SYPONCAFE</text>
                   <path d="M45 442 H655" stroke="black" strokeWidth="2"/>
